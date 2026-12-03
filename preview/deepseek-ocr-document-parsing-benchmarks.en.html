@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepSeek-OCR Benchmarks: Strong Tables, Weak Math, Big Blind-Test Gap | DeepSeek V4 Flash</title>
+<meta name="description" content="DeepSeek-OCR is a standalone open document model, not the Search API OCR endpoint. Its MORE score is 82.91, OmniDocBench 86.46 (91.09 for v2), and it loses 86.1% of blind votes to Gemini 2.5 Pro.">
+<link rel="canonical" href="https://deepseekv4flash.com/articles/deepseek-ocr-document-parsing-benchmarks">
+<meta property="og:type" content="article">
+<meta property="og:title" content="DeepSeek-OCR Benchmarks: Strong Tables, Weak Math, Big Blind-Test Gap">
+<meta property="og:description" content="Three public scoreboards, three different verdicts on DeepSeek-OCR. What the numbers support and where they stop.">
+<meta property="og:url" content="https://deepseekv4flash.com/articles/deepseek-ocr-document-parsing-benchmarks">
+<meta property="og:image" content="https://deepseekv4flash.com/images/articles/deepseek-ocr-more-benchmark-seven-metrics.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DeepSeek-OCR Benchmarks: Strong Tables, Weak Math, Big Blind-Test Gap">
+<meta name="twitter:description" content="MORE 82.91, OmniDocBench 86.46, and a 13.9% blind win rate against Gemini 2.5 Pro. What it all means.">
+<meta name="twitter:image" content="https://deepseekv4flash.com/images/articles/deepseek-ocr-more-benchmark-seven-metrics.svg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "DeepSeek-OCR Benchmarks: Strong Tables, Weak Math, Big Blind-Test Gap",
+  "description": "DeepSeek-OCR is a standalone open document model, not the Search API OCR endpoint. Its MORE score is 82.91, OmniDocBench 86.46 (91.09 for v2), and it loses 86.1% of blind votes to Gemini 2.5 Pro.",
+  "datePublished": "2026-11-28",
+  "dateModified": "2026-12-03",
+  "author": { "@type": "Person", "name": "Cameron Voss" },
+  "publisher": { "@type": "Organization", "name": "DeepSeek V4 Flash", "url": "https://deepseekv4flash.com" },
+  "image": ["https://deepseekv4flash.com/images/articles/deepseek-ocr-more-benchmark-seven-metrics.svg"],
+  "mainEntityOfPage": "https://deepseekv4flash.com/articles/deepseek-ocr-document-parsing-benchmarks"
+}
+</script>
+<style>
+  :root{
+    --page:#fcfcfa; --ink:#171717; --muted:#636363; --faint:#8a8a86;
+    --line:#e7e7e3; --blue:#2563eb; --blue-pale:#f4f7ff; --navy:#18243d;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--page);color:var(--ink);font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:#dbe6ff}
+
+  .site-header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);background:rgba(252,252,250,.94);backdrop-filter:blur(12px)}
+  .site-header__inner{width:min(1200px,calc(100% - 48px));min-height:68px;margin:0 auto;display:flex;align-items:center;gap:56px}
+  .wordmark{font-size:14px;font-weight:750;letter-spacing:-.025em;text-transform:uppercase;white-space:nowrap}
+  .primary-nav{display:flex;gap:32px;font-size:14px}
+  .primary-nav a:hover{color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+
+  .article-container{width:min(720px,calc(100% - 48px));margin:0 auto}
+  .article-header{padding:84px 0 34px;border-bottom:1px solid var(--line)}
+  .eyebrow{margin:0;color:var(--blue);font-size:11px;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+  .article-header h1{margin:16px 0 0;font-size:clamp(32px,4vw,40px);line-height:1.12;letter-spacing:-.04em}
+  .byline{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:22px 0 0;color:var(--muted);font-size:14px}
+  .byline__author{color:var(--ink);font-weight:700}
+  .byline__dot{color:#c9c9c4}
+  .article-header__dek{margin:24px 0 0;color:var(--muted);font-size:19px;line-height:1.55}
+
+  figure{margin:0}
+  .hero{margin:34px 0 8px;padding:16px;border:1px solid var(--line);border-radius:10px;background:#f2f6fc}
+  .hero img,.inline-figure img{display:block;width:100%;height:auto;border-radius:7px}
+  figcaption{margin:14px 4px 2px;color:var(--muted);font-size:13px;line-height:1.55}
+  .inline-figure{margin:36px 0 34px 50%;width:min(1120px,calc(100vw - 48px));transform:translateX(-50%);padding:16px;border:1px solid var(--line);border-radius:10px;background:#f7f9fc}
+  .inline-figure figcaption{max-width:760px}
+
+  .article-body{padding:30px 0 24px}
+  .article-body p{margin:0 0 25px;font-size:18px;line-height:1.72}
+  .article-body a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+  .article-body h2{margin:52px 0 20px;font-size:30px;line-height:1.15;letter-spacing:-.045em}
+  .article-body ul{margin:0 0 26px;padding:0 0 0 22px}
+  .article-body li{margin:0 0 12px;font-size:18px;line-height:1.68}
+
+  .lede{border-left:3px solid var(--blue);padding:2px 0 2px 18px;color:#3d3d3a}
+
+  .checklist{margin:6px 0 34px;padding:0;list-style:none;display:grid;gap:14px}
+  .checklist li{display:grid;grid-template-columns:20px 1fr;gap:12px;font-size:17px;line-height:1.6}
+  .checklist li::before{content:"";width:9px;height:9px;margin-top:9px;border-radius:2px;background:var(--blue)}
+
+  .tldr{margin:30px 0 10px;padding:22px 24px;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:10px;background:#fff}
+  .tldr__title{margin:0 0 12px;font-size:12px;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:var(--blue)}
+  .tldr ul{margin:0;padding:0 0 0 18px}
+  .tldr li{margin:0 0 9px;font-size:15px;line-height:1.65;color:#3d3d3a}
+  .tldr li:last-child{margin-bottom:0}
+
+  .site-footer{border-top:1px solid var(--line);background:#f8f8f6}
+  .site-footer__inner{width:min(1200px,calc(100% - 48px));margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;padding:34px 0;color:var(--muted);font-size:13px}
+
+  @media (max-width:640px){
+    .site-header__inner{min-height:auto;flex-wrap:wrap;gap:12px;padding:14px 0}
+    .primary-nav{width:100%;justify-content:space-between;gap:12px;font-size:13px}
+    .wordmark{font-size:12px}
+    .article-header{padding-top:58px}
+    .article-header h1{font-size:30px}
+    .article-header__dek{font-size:17px}
+    .article-body p,.article-body li{font-size:17px}
+    .article-body h2{font-size:26px}
+    .inline-figure{overflow-x:auto}
+    .inline-figure img{min-width:680px}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="wordmark" href="https://deepseekv4flash.com/">DeepSeek V4 Flash</a>
+    <nav class="primary-nav" aria-label="Primary">
+      <a href="https://deepseekv4flash.com/articles">Articles</a>
+      <a href="https://deepseekv4flash.com/guides">Guides</a>
+      <a href="https://deepseekv4flash.com/compare">Compare</a>
+      <a href="https://deepseekv4flash.com/pricing">Pricing</a>
+    </nav>
+  </div>
+</header>
+
+<main class="article-container">
+  <header class="article-header">
+    <p class="eyebrow">DeepSeek · Document Parsing · Benchmarks</p>
+    <h1>DeepSeek-OCR Benchmarks: Strong Tables, Weak Math, Big Blind-Test Gap</h1>
+    <p class="byline">
+      <span class="byline__author">By Cameron Voss</span>
+      <span class="byline__dot">·</span>
+      <span>Updated December 3, 2026</span>
+      <span class="byline__dot">·</span>
+      <span>5 min read</span>
+    </p>
+  </header>
+
+  <section class="tldr" aria-labelledby="tldr-heading">
+    <h2 class="tldr__title" id="tldr-heading">TL;DR</h2>
+    <ul>
+      <li>DeepSeek-OCR is a standalone open-weight document parsing model. It is not the per-page OCR endpoint inside the Search API suite.</li>
+      <li>MORE: 82.91 overall, seventh of eight models. Read order 94.36, code 92.26 and catalog 88.26 are strong; table TEDS 61.63 and formula 75.67 are weak.</li>
+      <li>OmniDocBench composite: 86.46 for DeepSeek-OCR and 91.09 for DeepSeek-OCR-2, a 4.63-point step. Both are reported scores with no version or protocol recorded.</li>
+      <li>OCR Arena blind voting: over 173 head-to-head battles, Gemini 2.5 Pro wins 86.1% against DeepSeek OCR. ELO is 1751 versus 1377.</li>
+      <li>Practical read: solid for structured extraction from clean pages, shakier on formulas and poor scans, and clearly behind top closed models on human preference.</li>
+    </ul>
+  </section>
+
+  <figure class="hero">
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDcyMCIgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzIwIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyI+CiAgPHRpdGxlIGlkPSJ0aXRsZSI+RGVlcFNlZWstT0NSIG9uIHRoZSBNT1JFIGRvY3VtZW50IHVuZGVyc3RhbmRpbmcgYmVuY2htYXJrPC90aXRsZT4KICA8ZGVzYyBpZD0iZGVzYyI+RGVlcFNlZWstT0NSIHNjb3JlcyA4Mi45MSBvdmVyYWxsLCBzZXZlbnRoIG9mIGVpZ2h0IG1vZGVscy4gU3Vic2NvcmVzOiB0ZXh0IDg1LjI3LCBmb3JtdWxhIDc1LjY3LCB0YWJsZSA2MS42MywgY29kZSA5Mi4yNiwgY2F0YWxvZyA4OC4yNiwgcmVhZCBvcmRlciA5NC4zNi48L2Rlc2M+CiAgPGRlZnM+CiAgICA8cGF0dGVybiBpZD0iZ3JpZCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHBhdGggZD0iTTYwIDBIMFY2MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWZlZmVhIiBzdHJva2Utd2lkdGg9IjEiLz4KICAgIDwvcGF0dGVybj4KICAgIDxzdHlsZT4KICAgICAgLmV5ZWJyb3d7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjEzcHg7Zm9udC13ZWlnaHQ6NzAwO2xldHRlci1zcGFjaW5nOjIuNHB4O2ZpbGw6IzI1NjNlYn0KICAgICAgLmgxe2ZvbnQtZmFtaWx5OkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmO2ZvbnQtc2l6ZTozNnB4O2ZvbnQtd2VpZ2h0OjcwMDtsZXR0ZXItc3BhY2luZzotLjhweDtmaWxsOiMxODI0M2R9CiAgICAgIC5zdWJ7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjE2cHg7ZmlsbDojNjM2MzYzfQogICAgICAubGFiZWx7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjE4cHg7Zm9udC13ZWlnaHQ6NzAwO2ZpbGw6IzE4MjQzZH0KICAgICAgLnN1YmxhYmVse2ZvbnQtZmFtaWx5OkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmO2ZvbnQtc2l6ZToxMnB4O2ZpbGw6IzhhOGE4Nn0KICAgICAgLmF4aXN7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjEycHg7ZmlsbDojOGE4YTg2fQogICAgICAudmFsdWV7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjE3cHg7Zm9udC13ZWlnaHQ6NzAwO2ZpbGw6IzE4MjQzZH0KICAgICAgLm5vdGV7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjEzcHg7ZmlsbDojNmI2YjY2fQogICAgICAudGFne2ZvbnQtZmFtaWx5OkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmO2ZvbnQtc2l6ZToxMnB4O2ZvbnQtd2VpZ2h0OjcwMDtsZXR0ZXItc3BhY2luZzoxcHg7ZmlsbDojMjU2M2VifQogICAgPC9zdHlsZT4KICA8L2RlZnM+CgogIDxyZWN0IHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjcyMCIgZmlsbD0iI2ZjZmNmYSIvPgogIDxyZWN0IHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjcyMCIgZmlsbD0idXJsKCNncmlkKSIvPgogIDxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSI2IiBoZWlnaHQ9IjcyMCIgZmlsbD0iIzI1NjNlYiIvPgoKICA8dGV4dCB4PSI2NCIgeT0iNjYiIGNsYXNzPSJleWVicm93Ij5NT1JFIMK3IERPQ1VNRU5UIFVOREVSU1RBTkRJTkcgwrcgVVBEQVRFRCAxMiBKVUwgMjAyNjwvdGV4dD4KICA8dGV4dCB4PSI2NCIgeT0iMTE2IiBjbGFzcz0iaDEiPkRlZXBTZWVrLU9DUjogODIuOTEgb3ZlcmFsbCwgc2V2ZW50aCBvZiBlaWdodDwvdGV4dD4KICA8dGV4dCB4PSI2NCIgeT0iMTUwIiBjbGFzcz0ic3ViIj5PbmUgb3ZlcmFsbCBzY29yZSBhbmQgc2l4IHRhc2sgc2NvcmVzLiBUaGUgc3ByZWFkIG1hdHRlcnMgbW9yZSB0aGFuIHRoZSBhdmVyYWdlLjwvdGV4dD4KCiAgPGxpbmUgeDE9IjMzMCIgeTE9IjE5NiIgeDI9IjExMjAiIHkyPSIxOTYiIHN0cm9rZT0iI2RjZGNkNiIvPgogIDxnIGNsYXNzPSJheGlzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4KICAgIDx0ZXh0IHg9IjMzMCIgeT0iMTg2Ij4wPC90ZXh0Pjx0ZXh0IHg9IjUyOCIgeT0iMTg2Ij4yNTwvdGV4dD48dGV4dCB4PSI3MjUiIHk9IjE4NiI+NTA8L3RleHQ+PHRleHQgeD0iOTIzIiB5PSIxODYiPjc1PC90ZXh0Pjx0ZXh0IHg9IjExMjAiIHk9IjE4NiI+MTAwPC90ZXh0PgogIDwvZz4KICA8ZyBzdHJva2U9IiNlZWVlZWEiPgogICAgPGxpbmUgeDE9IjUyOCIgeTE9IjIwNCIgeDI9IjUyOCIgeTI9IjY1MiIvPjxsaW5lIHgxPSI3MjUiIHkxPSIyMDQiIHgyPSI3MjUiIHkyPSI2NTIiLz48bGluZSB4MT0iOTIzIiB5MT0iMjA0IiB4Mj0iOTIzIiB5Mj0iNjUyIi8+PGxpbmUgeDE9IjExMjAiIHkxPSIyMDQiIHgyPSIxMTIwIiB5Mj0iNjUyIi8+CiAgPC9nPgoKICA8Zz4KICAgIDx0ZXh0IHg9IjMxNiIgeT0iMjM3IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ibGFiZWwiPk92ZXJhbGw8L3RleHQ+CiAgICA8cmVjdCB4PSIzMzAiIHk9IjIxOCIgd2lkdGg9IjY1NCIgaGVpZ2h0PSIzMCIgcng9IjQiIGZpbGw9IiMyNTYzZWIiLz4KICAgIDx0ZXh0IHg9IjExMjAiIHk9IjIzOSIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9InZhbHVlIiBmaWxsPSIjZmZmZmZmIj44Mi45MTwvdGV4dD4KICAgIDx0ZXh0IHg9IjMxNiIgeT0iMjU3IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ic3VibGFiZWwiPnJhbmsgNyAvIDg8L3RleHQ+CiAgPC9nPgogIDxnPgogICAgPHRleHQgeD0iMzE2IiB5PSIyOTkiIHRleHQtYW5jaG9yPSJlbmQiIGNsYXNzPSJsYWJlbCI+VGV4dDwvdGV4dD4KICAgIDx0ZXh0IHg9IjMxNiIgeT0iMzE3IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ic3VibGFiZWwiPk5lZDwvdGV4dD4KICAgIDxyZWN0IHg9IjMzMCIgeT0iMjgwIiB3aWR0aD0iNjcyIiBoZWlnaHQ9IjMwIiByeD0iNCIgZmlsbD0iIzkzYjRmNyIvPgogICAgPHRleHQgeD0iMTAwOCIgeT0iMzAxIiBjbGFzcz0idmFsdWUiPjg1LjI3PC90ZXh0PgogIDwvZz4KICA8Zz4KICAgIDx0ZXh0IHg9IjMxNiIgeT0iMzU5IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ibGFiZWwiPkZvcm11bGE8L3RleHQ+CiAgICA8dGV4dCB4PSIzMTYiIHk9IjM3NyIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9InN1YmxhYmVsIj5DZG08L3RleHQ+CiAgICA8cmVjdCB4PSIzMzAiIHk9IjM0MCIgd2lkdGg9IjU5NyIgaGVpZ2h0PSIzMCIgcng9IjQiIGZpbGw9IiNjN2Q3ZmIiLz4KICAgIDx0ZXh0IHg9IjkzMyIgeT0iMzYxIiBjbGFzcz0idmFsdWUiPjc1LjY3PC90ZXh0PgogIDwvZz4KICA8Zz4KICAgIDx0ZXh0IHg9IjMxNiIgeT0iNDE5IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ibGFiZWwiPlRhYmxlPC90ZXh0PgogICAgPHRleHQgeD0iMzE2IiB5PSI0MzciIHRleHQtYW5jaG9yPSJlbmQiIGNsYXNzPSJzdWJsYWJlbCI+VGVkczwvdGV4dD4KICAgIDxyZWN0IHg9IjMzMCIgeT0iNDAwIiB3aWR0aD0iNDg2IiBoZWlnaHQ9IjMwIiByeD0iNCIgZmlsbD0iI2UyYTc2YiIvPgogICAgPHRleHQgeD0iODIyIiB5PSI0MjEiIGNsYXNzPSJ2YWx1ZSI+NjEuNjM8L3RleHQ+CiAgPC9nPgogIDxnPgogICAgPHRleHQgeD0iMzE2IiB5PSI0NzkiIHRleHQtYW5jaG9yPSJlbmQiIGNsYXNzPSJsYWJlbCI+Q29kZTwvdGV4dD4KICAgIDx0ZXh0IHg9IjMxNiIgeT0iNDk3IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ic3VibGFiZWwiPk5lZDwvdGV4dD4KICAgIDxyZWN0IHg9IjMzMCIgeT0iNDYwIiB3aWR0aD0iNzI4IiBoZWlnaHQ9IjMwIiByeD0iNCIgZmlsbD0iIzkzYjRmNyIvPgogICAgPHRleHQgeD0iMTA2NCIgeT0iNDgxIiBjbGFzcz0idmFsdWUiPjkyLjI2PC90ZXh0PgogIDwvZz4KICA8Zz4KICAgIDx0ZXh0IHg9IjMxNiIgeT0iNTM5IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ibGFiZWwiPkNhdGFsb2c8L3RleHQ+CiAgICA8dGV4dCB4PSIzMTYiIHk9IjU1NyIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9InN1YmxhYmVsIj5OZWQ8L3RleHQ+CiAgICA8cmVjdCB4PSIzMzAiIHk9IjU0MCIgd2lkdGg9IjY5NiIgaGVpZ2h0PSIzMCIgcng9IjQiIGZpbGw9IiM5M2I0ZjciLz4KICAgIDx0ZXh0IHg9IjEwMzIiIHk9IjU2MSIgY2xhc3M9InZhbHVlIj44OC4yNjwvdGV4dD4KICA8L2c+CiAgPGc+CiAgICA8dGV4dCB4PSIzMTYiIHk9IjU5OSIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9ImxhYmVsIj5SZWFkIG9yZGVyPC90ZXh0PgogICAgPHRleHQgeD0iMzE2IiB5PSI2MTciIHRleHQtYW5jaG9yPSJlbmQiIGNsYXNzPSJzdWJsYWJlbCI+TmVkPC90ZXh0PgogICAgPHJlY3QgeD0iMzMwIiB5PSI2MjAiIHdpZHRoPSI3NDQiIGhlaWdodD0iMzAiIHJ4PSI0IiBmaWxsPSIjOTNiNGY3Ii8+CiAgICA8dGV4dCB4PSIxMDgwIiB5PSI2NDEiIGNsYXNzPSJ2YWx1ZSI+OTQuMzY8L3RleHQ+CiAgPC9nPgoKICA8bGluZSB4MT0iNjQiIHkxPSI2NzIiIHgyPSIxMTM2IiB5Mj0iNjcyIiBzdHJva2U9IiNlN2U3ZTMiLz4KICA8dGV4dCB4PSI2NCIgeT0iNjk4IiBjbGFzcz0ibm90ZSI+SW1wb3J0ZWQgZnJvbSB0aGUgTU9SRSBSRUFETUUsIHNhbXBsZWQgMTIgSnVsIDIwMjYuIEhpZ2hlciBpcyBiZXR0ZXIgb24gZXZlcnkgbWV0cmljLjwvdGV4dD4KPC9zdmc+Cg==" data-seo-src="deepseek-ocr-more-benchmark-seven-metrics.svg"
+         alt="DeepSeek-OCR MORE benchmark seven metrics: overall 82.91, text 85.27, formula 75.67, table 61.63, code 92.26, catalog 88.26, read order 94.36"
+         width="1200" height="720" loading="eager" decoding="async">
+    <figcaption>One overall score and six task scores on MORE. The spread matters more than the rank.</figcaption>
+  </figure>
+
+  <article class="article-body">
+
+    <p class="lede">DeepSeek-OCR is a standalone model. I want to get that out of the way first, because people mix it up with the OCR endpoint in the Search API suite, which bills per 1,000 pages. This one is an open-weight vision-language model you download and run. DeepSeek put it out as a proof that document pages can be squeezed into a small number of vision tokens and still be read by a language model.</p>
+
+    <p>Three public scoreboards now have results for it. They disagree with each other, and that is the part worth reading.</p>
+
+    <h2>One model, three scoreboards that disagree</h2>
+
+    <p>MORE is a document understanding benchmark from Long Xu and a team of researchers, with results updated on 12 July 2026. DeepSeek-OCR sits at 82.91 overall, seventh of eight listed models. Above it are HunyuanOCR at 92.42, Gemini 3 at 91.61 and PaddleOCR-VL at 87.96.</p>
+
+    <p>OmniDocBench tracks document parsing. CodeSOTA keeps a composite table of 40 reported observations, where DeepSeek-OCR is recorded at 86.46 and DeepSeek-OCR-2 at 91.09.</p>
+
+    <p>OCR Arena runs a different test. It puts two anonymous OCR outputs in front of voters and asks which one looks better. On the page comparing DeepSeek OCR with Gemini 2.5 Pro, updated in late November 2026, the two have fought 173 battles. Gemini 2.5 Pro wins 86.1% of them, 149 wins against 24 losses, with an ELO of 1751 at rank 3. DeepSeek OCR sits at 1377, rank 17.</p>
+
+    <p>Seventh of eight on one table, mid-pack on another, and losing four out of five blind votes. Those all describe the same model. The number to care about depends on what you are building.</p>
+
+    <h2>MORE: 82.91 overall hides a wide spread</h2>
+
+    <p>The overall score folds together task scores that are more than 30 points apart.</p>
+
+    <figure class="inline-figure">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDcyMCIgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzIwIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyI+CiAgPHRpdGxlIGlkPSJ0aXRsZSI+RGVlcFNlZWstT0NSIG9uIHRoZSBNT1JFIGRvY3VtZW50IHVuZGVyc3RhbmRpbmcgYmVuY2htYXJrPC90aXRsZT4KICA8ZGVzYyBpZD0iZGVzYyI+RGVlcFNlZWstT0NSIHNjb3JlcyA4Mi45MSBvdmVyYWxsLCBzZXZlbnRoIG9mIGVpZ2h0IG1vZGVscy4gU3Vic2NvcmVzOiB0ZXh0IDg1LjI3LCBmb3JtdWxhIDc1LjY3LCB0YWJsZSA2MS42MywgY29kZSA5Mi4yNiwgY2F0YWxvZyA4OC4yNiwgcmVhZCBvcmRlciA5NC4zNi48L2Rlc2M+CiAgPGRlZnM+CiAgICA8cGF0dGVybiBpZD0iZ3JpZCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHBhdGggZD0iTTYwIDBIMFY2MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWZlZmVhIiBzdHJva2Utd2lkdGg9IjEiLz4KICAgIDwvcGF0dGVybj4KICAgIDxzdHlsZT4KICAgICAgLmV5ZWJyb3d7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjEzcHg7Zm9udC13ZWlnaHQ6NzAwO2xldHRlci1zcGFjaW5nOjIuNHB4O2ZpbGw6IzI1NjNlYn0KICAgICAgLmgxe2ZvbnQtZmFtaWx5OkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmO2ZvbnQtc2l6ZTozNnB4O2ZvbnQtd2VpZ2h0OjcwMDtsZXR0ZXItc3BhY2luZzotLjhweDtmaWxsOiMxODI0M2R9CiAgICAgIC5zdWJ7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjE2cHg7ZmlsbDojNjM2MzYzfQogICAgICAubGFiZWx7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjE4cHg7Zm9udC13ZWlnaHQ6NzAwO2ZpbGw6IzE4MjQzZH0KICAgICAgLnN1YmxhYmVse2ZvbnQtZmFtaWx5OkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmO2ZvbnQtc2l6ZToxMnB4O2ZpbGw6IzhhOGE4Nn0KICAgICAgLmF4aXN7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjEycHg7ZmlsbDojOGE4YTg2fQogICAgICAudmFsdWV7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjE3cHg7Zm9udC13ZWlnaHQ6NzAwO2ZpbGw6IzE4MjQzZH0KICAgICAgLm5vdGV7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjEzcHg7ZmlsbDojNmI2YjY2fQogICAgICAudGFne2ZvbnQtZmFtaWx5OkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmO2ZvbnQtc2l6ZToxMnB4O2ZvbnQtd2VpZ2h0OjcwMDtsZXR0ZXItc3BhY2luZzoxcHg7ZmlsbDojMjU2M2VifQogICAgPC9zdHlsZT4KICA8L2RlZnM+CgogIDxyZWN0IHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjcyMCIgZmlsbD0iI2ZjZmNmYSIvPgogIDxyZWN0IHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjcyMCIgZmlsbD0idXJsKCNncmlkKSIvPgogIDxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSI2IiBoZWlnaHQ9IjcyMCIgZmlsbD0iIzI1NjNlYiIvPgoKICA8dGV4dCB4PSI2NCIgeT0iNjYiIGNsYXNzPSJleWVicm93Ij5NT1JFIMK3IERPQ1VNRU5UIFVOREVSU1RBTkRJTkcgwrcgVVBEQVRFRCAxMiBKVUwgMjAyNjwvdGV4dD4KICA8dGV4dCB4PSI2NCIgeT0iMTE2IiBjbGFzcz0iaDEiPkRlZXBTZWVrLU9DUjogODIuOTEgb3ZlcmFsbCwgc2V2ZW50aCBvZiBlaWdodDwvdGV4dD4KICA8dGV4dCB4PSI2NCIgeT0iMTUwIiBjbGFzcz0ic3ViIj5PbmUgb3ZlcmFsbCBzY29yZSBhbmQgc2l4IHRhc2sgc2NvcmVzLiBUaGUgc3ByZWFkIG1hdHRlcnMgbW9yZSB0aGFuIHRoZSBhdmVyYWdlLjwvdGV4dD4KCiAgPGxpbmUgeDE9IjMzMCIgeTE9IjE5NiIgeDI9IjExMjAiIHkyPSIxOTYiIHN0cm9rZT0iI2RjZGNkNiIvPgogIDxnIGNsYXNzPSJheGlzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4KICAgIDx0ZXh0IHg9IjMzMCIgeT0iMTg2Ij4wPC90ZXh0Pjx0ZXh0IHg9IjUyOCIgeT0iMTg2Ij4yNTwvdGV4dD48dGV4dCB4PSI3MjUiIHk9IjE4NiI+NTA8L3RleHQ+PHRleHQgeD0iOTIzIiB5PSIxODYiPjc1PC90ZXh0Pjx0ZXh0IHg9IjExMjAiIHk9IjE4NiI+MTAwPC90ZXh0PgogIDwvZz4KICA8ZyBzdHJva2U9IiNlZWVlZWEiPgogICAgPGxpbmUgeDE9IjUyOCIgeTE9IjIwNCIgeDI9IjUyOCIgeTI9IjY1MiIvPjxsaW5lIHgxPSI3MjUiIHkxPSIyMDQiIHgyPSI3MjUiIHkyPSI2NTIiLz48bGluZSB4MT0iOTIzIiB5MT0iMjA0IiB4Mj0iOTIzIiB5Mj0iNjUyIi8+PGxpbmUgeDE9IjExMjAiIHkxPSIyMDQiIHgyPSIxMTIwIiB5Mj0iNjUyIi8+CiAgPC9nPgoKICA8Zz4KICAgIDx0ZXh0IHg9IjMxNiIgeT0iMjM3IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ibGFiZWwiPk92ZXJhbGw8L3RleHQ+CiAgICA8cmVjdCB4PSIzMzAiIHk9IjIxOCIgd2lkdGg9IjY1NCIgaGVpZ2h0PSIzMCIgcng9IjQiIGZpbGw9IiMyNTYzZWIiLz4KICAgIDx0ZXh0IHg9IjExMjAiIHk9IjIzOSIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9InZhbHVlIiBmaWxsPSIjZmZmZmZmIj44Mi45MTwvdGV4dD4KICAgIDx0ZXh0IHg9IjMxNiIgeT0iMjU3IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ic3VibGFiZWwiPnJhbmsgNyAvIDg8L3RleHQ+CiAgPC9nPgogIDxnPgogICAgPHRleHQgeD0iMzE2IiB5PSIyOTkiIHRleHQtYW5jaG9yPSJlbmQiIGNsYXNzPSJsYWJlbCI+VGV4dDwvdGV4dD4KICAgIDx0ZXh0IHg9IjMxNiIgeT0iMzE3IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ic3VibGFiZWwiPk5lZDwvdGV4dD4KICAgIDxyZWN0IHg9IjMzMCIgeT0iMjgwIiB3aWR0aD0iNjcyIiBoZWlnaHQ9IjMwIiByeD0iNCIgZmlsbD0iIzkzYjRmNyIvPgogICAgPHRleHQgeD0iMTAwOCIgeT0iMzAxIiBjbGFzcz0idmFsdWUiPjg1LjI3PC90ZXh0PgogIDwvZz4KICA8Zz4KICAgIDx0ZXh0IHg9IjMxNiIgeT0iMzU5IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ibGFiZWwiPkZvcm11bGE8L3RleHQ+CiAgICA8dGV4dCB4PSIzMTYiIHk9IjM3NyIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9InN1YmxhYmVsIj5DZG08L3RleHQ+CiAgICA8cmVjdCB4PSIzMzAiIHk9IjM0MCIgd2lkdGg9IjU5NyIgaGVpZ2h0PSIzMCIgcng9IjQiIGZpbGw9IiNjN2Q3ZmIiLz4KICAgIDx0ZXh0IHg9IjkzMyIgeT0iMzYxIiBjbGFzcz0idmFsdWUiPjc1LjY3PC90ZXh0PgogIDwvZz4KICA8Zz4KICAgIDx0ZXh0IHg9IjMxNiIgeT0iNDE5IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ibGFiZWwiPlRhYmxlPC90ZXh0PgogICAgPHRleHQgeD0iMzE2IiB5PSI0MzciIHRleHQtYW5jaG9yPSJlbmQiIGNsYXNzPSJzdWJsYWJlbCI+VGVkczwvdGV4dD4KICAgIDxyZWN0IHg9IjMzMCIgeT0iNDAwIiB3aWR0aD0iNDg2IiBoZWlnaHQ9IjMwIiByeD0iNCIgZmlsbD0iI2UyYTc2YiIvPgogICAgPHRleHQgeD0iODIyIiB5PSI0MjEiIGNsYXNzPSJ2YWx1ZSI+NjEuNjM8L3RleHQ+CiAgPC9nPgogIDxnPgogICAgPHRleHQgeD0iMzE2IiB5PSI0NzkiIHRleHQtYW5jaG9yPSJlbmQiIGNsYXNzPSJsYWJlbCI+Q29kZTwvdGV4dD4KICAgIDx0ZXh0IHg9IjMxNiIgeT0iNDk3IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ic3VibGFiZWwiPk5lZDwvdGV4dD4KICAgIDxyZWN0IHg9IjMzMCIgeT0iNDYwIiB3aWR0aD0iNzI4IiBoZWlnaHQ9IjMwIiByeD0iNCIgZmlsbD0iIzkzYjRmNyIvPgogICAgPHRleHQgeD0iMTA2NCIgeT0iNDgxIiBjbGFzcz0idmFsdWUiPjkyLjI2PC90ZXh0PgogIDwvZz4KICA8Zz4KICAgIDx0ZXh0IHg9IjMxNiIgeT0iNTM5IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ibGFiZWwiPkNhdGFsb2c8L3RleHQ+CiAgICA8dGV4dCB4PSIzMTYiIHk9IjU1NyIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9InN1YmxhYmVsIj5OZWQ8L3RleHQ+CiAgICA8cmVjdCB4PSIzMzAiIHk9IjU0MCIgd2lkdGg9IjY5NiIgaGVpZ2h0PSIzMCIgcng9IjQiIGZpbGw9IiM5M2I0ZjciLz4KICAgIDx0ZXh0IHg9IjEwMzIiIHk9IjU2MSIgY2xhc3M9InZhbHVlIj44OC4yNjwvdGV4dD4KICA8L2c+CiAgPGc+CiAgICA8dGV4dCB4PSIzMTYiIHk9IjU5OSIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9ImxhYmVsIj5SZWFkIG9yZGVyPC90ZXh0PgogICAgPHRleHQgeD0iMzE2IiB5PSI2MTciIHRleHQtYW5jaG9yPSJlbmQiIGNsYXNzPSJzdWJsYWJlbCI+TmVkPC90ZXh0PgogICAgPHJlY3QgeD0iMzMwIiB5PSI2MjAiIHdpZHRoPSI3NDQiIGhlaWdodD0iMzAiIHJ4PSI0IiBmaWxsPSIjOTNiNGY3Ii8+CiAgICA8dGV4dCB4PSIxMDgwIiB5PSI2NDEiIGNsYXNzPSJ2YWx1ZSI+OTQuMzY8L3RleHQ+CiAgPC9nPgoKICA8bGluZSB4MT0iNjQiIHkxPSI2NzIiIHgyPSIxMTM2IiB5Mj0iNjcyIiBzdHJva2U9IiNlN2U3ZTMiLz4KICA8dGV4dCB4PSI2NCIgeT0iNjk4IiBjbGFzcz0ibm90ZSI+SW1wb3J0ZWQgZnJvbSB0aGUgTU9SRSBSRUFETUUsIHNhbXBsZWQgMTIgSnVsIDIwMjYuIEhpZ2hlciBpcyBiZXR0ZXIgb24gZXZlcnkgbWV0cmljLjwvdGV4dD4KPC9zdmc+Cg==" data-seo-src="deepseek-ocr-more-benchmark-seven-metrics.svg"
+           alt="Bar chart of DeepSeek-OCR MORE subscores: read order 94.36, code 92.26, catalog 88.26, text 85.27, formula 75.67, table 61.63"
+           width="1200" height="720" loading="lazy" decoding="async">
+      <figcaption>MORE subscores for DeepSeek-OCR. Read order, code and catalog lead; table structure and formulas lag.</figcaption>
+    </figure>
+
+    <p>Read order scores 94.36. Code is 92.26 and catalog 88.26. Text comes in at 85.27. Formula drops to 75.67, and table TEDS drops further to 61.63. That table figure is the weakest of the seven, well below the rest of the field. For the same metric, Gemini 3 reports 81.02, PaddleOCR-VL 96.29 and Qwen3-VL 92.38.</p>
+
+    <p>The spread tells you more than the rank. If your pipeline pulls reading order, code blocks or catalog entries out of clean documents, you are using what this model does best. If it runs on formula-heavy papers or dense tables, you are starting from its two weakest scores.</p>
+
+    <h2>OmniDocBench: the v2 release adds 4.63 points</h2>
+
+    <p>CodeSOTA records 86.46 for DeepSeek-OCR on the OmniDocBench composite and 91.09 for DeepSeek-OCR-2. The v2 figure comes from a result dated 28 January 2026, imported on 15 May 2026 from a public paper index. The original has no result date recorded and was imported on 20 April 2026 from the CodeSOTA API.</p>
+
+    <figure class="inline-figure">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDcwMCIgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyI+CiAgPHRpdGxlIGlkPSJ0aXRsZSI+T21uaURvY0JlbmNoIGNvbXBvc2l0ZSBzY29yZXMgZm9yIERlZXBTZWVrLU9DUiBhbmQgRGVlcFNlZWstT0NSLTI8L3RpdGxlPgogIDxkZXNjIGlkPSJkZXNjIj5EZWVwU2Vlay1PQ1IgcmVwb3J0cyA4Ni40NiBhbmQgRGVlcFNlZWstT0NSLTIgcmVwb3J0cyA5MS4wOSBvbiBPbW5pRG9jQmVuY2ggY29tcG9zaXRlLCBhbW9uZyA0MCBvYnNlcnZhdGlvbnMuIFBlZXIgbW9kZWxzIHJhbmdlIGZyb20gYWJvdXQgODYgdG8gOTQuNi48L2Rlc2M+CiAgPGRlZnM+CiAgICA8cGF0dGVybiBpZD0iZ3JpZCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHBhdGggZD0iTTYwIDBIMFY2MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWZlZmVhIiBzdHJva2Utd2lkdGg9IjEiLz4KICAgIDwvcGF0dGVybj4KICAgIDxzdHlsZT4KICAgICAgLmV5ZWJyb3d7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjEzcHg7Zm9udC13ZWlnaHQ6NzAwO2xldHRlci1zcGFjaW5nOjIuNHB4O2ZpbGw6IzI1NjNlYn0KICAgICAgLmgxe2ZvbnQtZmFtaWx5OkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmO2ZvbnQtc2l6ZTozNnB4O2ZvbnQtd2VpZ2h0OjcwMDtsZXR0ZXItc3BhY2luZzotLjhweDtmaWxsOiMxODI0M2R9CiAgICAgIC5zdWJ7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjE2cHg7ZmlsbDojNjM2MzYzfQogICAgICAubGFiZWx7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjE2cHg7ZmlsbDojNWE1YTU2fQogICAgICAubGFiZWxoaXtmb250LWZhbWlseTpBcmlhbCxIZWx2ZXRpY2Esc2Fucy1zZXJpZjtmb250LXNpemU6MTdweDtmb250LXdlaWdodDo3MDA7ZmlsbDojMTgyNDNkfQogICAgICAuYXhpc3tmb250LWZhbWlseTpBcmlhbCxIZWx2ZXRpY2Esc2Fucy1zZXJpZjtmb250LXNpemU6MTJweDtmaWxsOiM4YThhODZ9CiAgICAgIC52YWx1ZXtmb250LWZhbWlseTpBcmlhbCxIZWx2ZXRpY2Esc2Fucy1zZXJpZjtmb250LXNpemU6MTVweDtmb250LXdlaWdodDo3MDA7ZmlsbDojNWE1YTU2fQogICAgICAudmFsdWVoaXtmb250LWZhbWlseTpBcmlhbCxIZWx2ZXRpY2Esc2Fucy1zZXJpZjtmb250LXNpemU6MTZweDtmb250LXdlaWdodDo3MDA7ZmlsbDojMjU2M2VifQogICAgICAubm90ZXtmb250LWZhbWlseTpBcmlhbCxIZWx2ZXRpY2Esc2Fucy1zZXJpZjtmb250LXNpemU6MTNweDtmaWxsOiM2YjZiNjZ9CiAgICA8L3N0eWxlPgogIDwvZGVmcz4KCiAgPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzAwIiBmaWxsPSIjZmNmY2ZhIi8+CiAgPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzAwIiBmaWxsPSJ1cmwoI2dyaWQpIi8+CiAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjYiIGhlaWdodD0iNzAwIiBmaWxsPSIjMjU2M2ViIi8+CgogIDx0ZXh0IHg9IjY0IiB5PSI2NiIgY2xhc3M9ImV5ZWJyb3ciPk9NTklET0NCRU5DSCDCtyBDT01QT1NJVEUgwrcgNDAgUkVQT1JURUQgT0JTRVJWQVRJT05TPC90ZXh0PgogIDx0ZXh0IHg9IjY0IiB5PSIxMTYiIGNsYXNzPSJoMSI+QSA0LjYzLXBvaW50IHN0ZXAgZnJvbSBEZWVwU2Vlay1PQ1IgdG8gLU9DUi0yPC90ZXh0PgogIDx0ZXh0IHg9IjY0IiB5PSIxNTAiIGNsYXNzPSJzdWIiPlJlcG9ydGVkIHNjb3JlcyBhcyBpbXBvcnRlZCBieSBDb2RlU09UQS4gUm93cyBhcmUgYWxwaGFiZXRpY2FsLCBub3QgYSByZXByb2R1Y2VkIHJhbmtpbmcuPC90ZXh0PgoKICA8bGluZSB4MT0iMzYwIiB5MT0iMTkyIiB4Mj0iMTA5MCIgeTI9IjE5MiIgc3Ryb2tlPSIjZGNkY2Q2Ii8+CiAgPGcgY2xhc3M9ImF4aXMiIHRleHQtYW5jaG9yPSJtaWRkbGUiPgogICAgPHRleHQgeD0iMzYwIiB5PSIxODIiPjgwPC90ZXh0Pjx0ZXh0IHg9IjU0MiIgeT0iMTgyIj44NTwvdGV4dD48dGV4dCB4PSI3MjUiIHk9IjE4MiI+OTA8L3RleHQ+PHRleHQgeD0iOTA3IiB5PSIxODIiPjk1PC90ZXh0Pjx0ZXh0IHg9IjEwOTAiIHk9IjE4MiI+MTAwPC90ZXh0PgogIDwvZz4KICA8ZyBzdHJva2U9IiNlZWVlZWEiPgogICAgPGxpbmUgeDE9IjU0MiIgeTE9IjIwMCIgeDI9IjU0MiIgeTI9IjYwOCIvPjxsaW5lIHgxPSI3MjUiIHkxPSIyMDAiIHgyPSI3MjUiIHkyPSI2MDgiLz48bGluZSB4MT0iOTA3IiB5MT0iMjAwIiB4Mj0iOTA3IiB5Mj0iNjA4Ii8+PGxpbmUgeDE9IjEwOTAiIHkxPSIyMDAiIHgyPSIxMDkwIiB5Mj0iNjA4Ii8+CiAgPC9nPgoKICA8Zz4KICAgIDx0ZXh0IHg9IjM0OCIgeT0iMjMwIiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ibGFiZWwiPkdMTS1PQ1I8L3RleHQ+PHJlY3QgeD0iMzYwIiB5PSIyMTYiIHdpZHRoPSI4MTciIGhlaWdodD0iMjIiIHJ4PSIzIiBmaWxsPSIjZDhkOGQzIi8+PHRleHQgeD0iMTEwMCIgeT0iMjMzIiBjbGFzcz0idmFsdWUiPjk0LjYyPC90ZXh0PgogICAgPHRleHQgeD0iMzQ4IiB5PSIyNjYiIHRleHQtYW5jaG9yPSJlbmQiIGNsYXNzPSJsYWJlbCI+UGFkZGxlT0NSLVZMLTEuNTwvdGV4dD48cmVjdCB4PSIzNjAiIHk9IjI1MiIgd2lkdGg9IjgxMSIgaGVpZ2h0PSIyMiIgcng9IjMiIGZpbGw9IiNkOGQ4ZDMiLz48dGV4dCB4PSIxMTAwIiB5PSIyNjkiIGNsYXNzPSJ2YWx1ZSI+OTQuNTA8L3RleHQ+CiAgICA8dGV4dCB4PSIzNDgiIHk9IjMwMiIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9ImxhYmVsIj5RaWFuZmFuLU9DUjwvdGV4dD48cmVjdCB4PSIzNjAiIHk9IjI4OCIgd2lkdGg9Ijc1MiIgaGVpZ2h0PSIyMiIgcng9IjMiIGZpbGw9IiNkOGQ4ZDMiLz48dGV4dCB4PSIxMTAwIiB5PSIzMDUiIGNsYXNzPSJ2YWx1ZSI+OTMuMTI8L3RleHQ+CiAgICA8dGV4dCB4PSIzNDgiIHk9IjMzOCIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9ImxhYmVsIj5GaXJlUmVkLU9DUi0yQjwvdGV4dD48cmVjdCB4PSIzNjAiIHk9IjMyNCIgd2lkdGg9Ijc0NCIgaGVpZ2h0PSIyMiIgcng9IjMiIGZpbGw9IiNkOGQ4ZDMiLz48dGV4dCB4PSIxMTAwIiB5PSIzNDEiIGNsYXNzPSJ2YWx1ZSI+OTIuOTQ8L3RleHQ+CiAgICA8dGV4dCB4PSIzNDgiIHk9IjM3NCIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9ImxhYmVsIj5QYWRkbGVPQ1ItVkw8L3RleHQ+PHJlY3QgeD0iMzYwIiB5PSIzNjAiIHdpZHRoPSI3NDAiIGhlaWdodD0iMjIiIHJ4PSIzIiBmaWxsPSIjZDhkOGQzIi8+PHRleHQgeD0iMTEwMCIgeT0iMzc3IiBjbGFzcz0idmFsdWUiPjkyLjg2PC90ZXh0PgogICAgPHRleHQgeD0iMzQ4IiB5PSI0MTAiIHRleHQtYW5jaG9yPSJlbmQiIGNsYXNzPSJsYWJlbGhpIj5EZWVwU2Vlay1PQ1ItMjwvdGV4dD48cmVjdCB4PSIzNjAiIHk9IjM5NiIgd2lkdGg9IjY1NyIgaGVpZ2h0PSIyMiIgcng9IjMiIGZpbGw9IiMyNTYzZWIiLz48dGV4dCB4PSIxMDMwIiB5PSI0MTMiIGNsYXNzPSJ2YWx1ZWhpIj45MS4wOTwvdGV4dD4KICAgIDx0ZXh0IHg9IjM0OCIgeT0iNDQ2IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ibGFiZWwiPk1pbmVyVSAyLjU8L3RleHQ+PHJlY3QgeD0iMzYwIiB5PSI0MzIiIHdpZHRoPSI2NDciIGhlaWdodD0iMjIiIHJ4PSIzIiBmaWxsPSIjZDhkOGQzIi8+PHRleHQgeD0iMTEwMCIgeT0iNDQ5IiBjbGFzcz0idmFsdWUiPjkwLjY3PC90ZXh0PgogICAgPHRleHQgeD0iMzQ4IiB5PSI0ODIiIHRleHQtYW5jaG9yPSJlbmQiIGNsYXNzPSJsYWJlbCI+R2VtaW5pIDMgUHJvPC90ZXh0PjxyZWN0IHg9IjM2MCIgeT0iNDY4IiB3aWR0aD0iNjM3IiBoZWlnaHQ9IjIyIiByeD0iMyIgZmlsbD0iI2Q4ZDhkMyIvPjx0ZXh0IHg9IjExMDAiIHk9IjQ4NSIgY2xhc3M9InZhbHVlIj45MC4zMzwvdGV4dD4KICAgIDx0ZXh0IHg9IjM0OCIgeT0iNTE4IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ibGFiZWwiPktpbWkgSzIuNTwvdGV4dD48cmVjdCB4PSIzNjAiIHk9IjUwNCIgd2lkdGg9IjU1OSIgaGVpZ2h0PSIyMiIgcng9IjMiIGZpbGw9IiNkOGQ4ZDMiLz48dGV4dCB4PSIxMTAwIiB5PSI1MjEiIGNsYXNzPSJ2YWx1ZSI+ODguODA8L3RleHQ+CiAgICA8dGV4dCB4PSIzNDgiIHk9IjU1NCIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9ImxhYmVsIj5HZW1pbmkgMi41IFBybzwvdGV4dD48cmVjdCB4PSIzNjAiIHk9IjU0MCIgd2lkdGg9IjU0MyIgaGVpZ2h0PSIyMiIgcng9IjMiIGZpbGw9IiNkOGQ4ZDMiLz48dGV4dCB4PSIxMTAwIiB5PSI1NTciIGNsYXNzPSJ2YWx1ZSI+ODguMDM8L3RleHQ+CiAgICA8dGV4dCB4PSIzNDgiIHk9IjU5MCIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9ImxhYmVsIj5Rd2VuMi41LVZMPC90ZXh0PjxyZWN0IHg9IjM2MCIgeT0iNTc2IiB3aWR0aD0iNTE2IiBoZWlnaHQ9IjIyIiByeD0iMyIgZmlsbD0iI2Q4ZDhkMyIvPjx0ZXh0IHg9IjExMDAiIHk9IjU5MyIgY2xhc3M9InZhbHVlIj44Ny4wMjwvdGV4dD4KICAgIDx0ZXh0IHg9IjM0OCIgeT0iNjI2IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ibGFiZWxoaSI+RGVlcFNlZWstT0NSPC90ZXh0PjxyZWN0IHg9IjM2MCIgeT0iNjEyIiB3aWR0aD0iNTAzIiBoZWlnaHQ9IjIyIiByeD0iMyIgZmlsbD0iIzkzYjRmNyIvPjx0ZXh0IHg9Ijg3NiIgeT0iNjI5IiBjbGFzcz0idmFsdWVoaSI+ODYuNDY8L3RleHQ+CiAgPC9nPgoKICA8bGluZSB4MT0iNjQiIHkxPSI2NTIiIHgyPSIxMTM2IiB5Mj0iNjUyIiBzdHJva2U9IiNlN2U3ZTMiLz4KICA8dGV4dCB4PSI2NCIgeT0iNjc4IiBjbGFzcz0ibm90ZSI+VmVyc2lvbiBhbmQgcHJvdG9jb2wgYXJlIG5vdCByZWNvcmRlZCBmb3IgdGhlc2Ugcm93cy4gRGVlcFNlZWstT0NSLTIgcmVzdWx0IGRhdGVkIDI4IEphbiAyMDI2OyB0aGUgb3JpZ2luYWwncyByZXN1bHQgZGF0ZSBpcyBub3QgcmVjb3JkZWQuPC90ZXh0Pgo8L3N2Zz4K" data-seo-src="deepseek-ocr-omnidocbench-score-landscape.svg"
+           alt="Horizontal bar chart of reported OmniDocBench composite scores with DeepSeek-OCR at 86.46 and DeepSeek-OCR-2 at 91.09 highlighted among peer models"
+           width="1200" height="700" loading="lazy" decoding="async">
+      <figcaption>Reported OmniDocBench composite scores. The two DeepSeek entries are highlighted.</figcaption>
+    </figure>
+
+    <p>At 91.09, v2 lands above Gemini 3 Pro at 90.33, MinerU 2.5 at 90.67 and Kimi K2.5 at 88.80. It stays below GLM-OCR at 94.62, PaddleOCR-VL-1.5 at 94.50 and Qianfan-OCR at 93.12. A 4.63-point jump between versions is a real change in behavior, but it does not put the model at the top of the composite table.</p>
+
+    <h2>In blind votes, the gap to Gemini is large</h2>
+
+    <p>The OCR Arena comparison points away from the composite tables. Voters choose between two outputs without knowing which model wrote either one.</p>
+
+    <figure class="inline-figure">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDY4MCIgd2lkdGg9IjEyMDAiIGhlaWdodD0iNjgwIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyI+CiAgPHRpdGxlIGlkPSJ0aXRsZSI+T0NSIEFyZW5hIGJsaW5kLXRlc3QgY29tcGFyaXNvbjogR2VtaW5pIDIuNSBQcm8gdmVyc3VzIERlZXBTZWVrIE9DUjwvdGl0bGU+CiAgPGRlc2MgaWQ9ImRlc2MiPkFjcm9zcyAxNzMgaGVhZC10by1oZWFkIGJhdHRsZXMsIEdlbWluaSAyLjUgUHJvIHdpbnMgODYuMSBwZXJjZW50ICgxNDkgd2lucywgMjQgbG9zc2VzKSBhZ2FpbnN0IERlZXBTZWVrIE9DUidzIDEzLjkgcGVyY2VudC4gRUxPIGlzIDE3NTEgdmVyc3VzIDEzNzcsIHJhbmtzIDMgYW5kIDE3LjwvZGVzYz4KICA8ZGVmcz4KICAgIDxwYXR0ZXJuIGlkPSJncmlkIiB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHBhdHRlcm5Vbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8cGF0aCBkPSJNNjAgMEgwVjYwIiBmaWxsPSJub25lIiBzdHJva2U9IiNlZmVmZWEiIHN0cm9rZS13aWR0aD0iMSIvPgogICAgPC9wYXR0ZXJuPgogICAgPHN0eWxlPgogICAgICAuZXllYnJvd3tmb250LWZhbWlseTpBcmlhbCxIZWx2ZXRpY2Esc2Fucy1zZXJpZjtmb250LXNpemU6MTNweDtmb250LXdlaWdodDo3MDA7bGV0dGVyLXNwYWNpbmc6Mi40cHg7ZmlsbDojMjU2M2VifQogICAgICAuaDF7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjM2cHg7Zm9udC13ZWlnaHQ6NzAwO2xldHRlci1zcGFjaW5nOi0uOHB4O2ZpbGw6IzE4MjQzZH0KICAgICAgLnN1Yntmb250LWZhbWlseTpBcmlhbCxIZWx2ZXRpY2Esc2Fucy1zZXJpZjtmb250LXNpemU6MTZweDtmaWxsOiM2MzYzNjN9CiAgICAgIC5tb2RlbHtmb250LWZhbWlseTpBcmlhbCxIZWx2ZXRpY2Esc2Fucy1zZXJpZjtmb250LXNpemU6MTlweDtmb250LXdlaWdodDo3MDA7ZmlsbDojMTgyNDNkfQogICAgICAuYmlne2ZvbnQtZmFtaWx5OkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmO2ZvbnQtc2l6ZTo1MnB4O2ZvbnQtd2VpZ2h0OjcwMDtsZXR0ZXItc3BhY2luZzotMS41cHg7ZmlsbDojMTgyNDNkfQogICAgICAuY2Fwe2ZvbnQtZmFtaWx5OkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmO2ZvbnQtc2l6ZToxMnB4O2ZvbnQtd2VpZ2h0OjcwMDtsZXR0ZXItc3BhY2luZzoxcHg7ZmlsbDojOGE4YTg2fQogICAgICAucGN0e2ZvbnQtZmFtaWx5OkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmO2ZvbnQtc2l6ZToxNnB4O2ZvbnQtd2VpZ2h0OjcwMDtmaWxsOiNmZmZmZmZ9CiAgICAgIC5ib2R5e2ZvbnQtZmFtaWx5OkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmO2ZvbnQtc2l6ZToxNXB4O2ZpbGw6IzVhNWE1Nn0KICAgICAgLm5vdGV7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjEzcHg7ZmlsbDojNmI2YjY2fQogICAgPC9zdHlsZT4KICA8L2RlZnM+CgogIDxyZWN0IHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjY4MCIgZmlsbD0iI2ZjZmNmYSIvPgogIDxyZWN0IHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjY4MCIgZmlsbD0idXJsKCNncmlkKSIvPgogIDxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSI2IiBoZWlnaHQ9IjY4MCIgZmlsbD0iIzI1NjNlYiIvPgoKICA8dGV4dCB4PSI2NCIgeT0iNjYiIGNsYXNzPSJleWVicm93Ij5PQ1IgQVJFTkEgwrcgQkxJTkQgQ09NTVVOSVRZIFZPVElORyDCtyAxNzMgQkFUVExFUzwvdGV4dD4KICA8dGV4dCB4PSI2NCIgeT0iMTE2IiBjbGFzcz0iaDEiPkh1bWFuIHByZWZlcmVuY2UgZGlzYWdyZWVzIHdpdGggdGhlIHN0YXRpYyBiZW5jaG1hcmtzPC90ZXh0PgogIDx0ZXh0IHg9IjY0IiB5PSIxNTAiIGNsYXNzPSJzdWIiPlZvdGVycyBjb21wYXJlIHR3byBhbm9ueW1vdXMgT0NSIG91dHB1dHMgYW5kIHBpY2sgdGhlIGJldHRlciBvbmUuPC90ZXh0PgoKICA8cmVjdCB4PSI2NCIgeT0iMTg0IiB3aWR0aD0iNTIwIiBoZWlnaHQ9IjM5MiIgcng9IjEyIiBmaWxsPSIjZjRmN2ZmIiBzdHJva2U9IiNkYmU0ZjgiLz4KICA8cmVjdCB4PSI2MTYiIHk9IjE4NCIgd2lkdGg9IjUyMCIgaGVpZ2h0PSIzOTIiIHJ4PSIxMiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjZTdlN2UzIi8+CgogIDx0ZXh0IHg9IjkyIiB5PSIyMjYiIGNsYXNzPSJtb2RlbCI+R2VtaW5pIDIuNSBQcm88L3RleHQ+CiAgPHRleHQgeD0iOTIiIHk9IjI5MCIgY2xhc3M9ImJpZyI+MTc1MTwvdGV4dD4KICA8dGV4dCB4PSI5MiIgeT0iMzE2IiBjbGFzcz0iY2FwIj5FTE8gwrcgUkFOSyAzPC90ZXh0PgogIDx0ZXh0IHg9IjkyIiB5PSIzNjAiIGNsYXNzPSJib2R5Ij5IZWFkLXRvLWhlYWQgd2luIHJhdGU8L3RleHQ+CiAgPHJlY3QgeD0iOTIiIHk9IjM3NiIgd2lkdGg9IjQ2NCIgaGVpZ2h0PSI0MCIgcng9IjUiIGZpbGw9IiMyNTYzZWIiLz4KICA8dGV4dCB4PSIxMDgiIHk9IjQwMiIgY2xhc3M9InBjdCI+ODYuMSUgIDE0OSB3aW5zIMK3IDI0IGxvc3NlczwvdGV4dD4KICA8dGV4dCB4PSI5MiIgeT0iNDUyIiBjbGFzcz0iYm9keSI+T3ZlcmFsbCByZWNvcmQgYWNyb3NzIGFsbCBiYXR0bGVzPC90ZXh0PgogIDx0ZXh0IHg9IjkyIiB5PSI0ODQiIGNsYXNzPSJib2R5Ij42NS4yJSAgwrcgIDEsNTkzIFcgLyA2NDMgTDwvdGV4dD4KICA8dGV4dCB4PSI5MiIgeT0iNTQwIiBjbGFzcz0iY2FwIj5DTE9TRUQgQVBJIE1PREVMPC90ZXh0PgoKICA8dGV4dCB4PSI2NDQiIHk9IjIyNiIgY2xhc3M9Im1vZGVsIj5EZWVwU2VlayBPQ1I8L3RleHQ+CiAgPHRleHQgeD0iNjQ0IiB5PSIyOTAiIGNsYXNzPSJiaWciPjEzNzc8L3RleHQ+CiAgPHRleHQgeD0iNjQ0IiB5PSIzMTYiIGNsYXNzPSJjYXAiPkVMTyDCtyBSQU5LIDE3PC90ZXh0PgogIDx0ZXh0IHg9IjY0NCIgeT0iMzYwIiBjbGFzcz0iYm9keSI+SGVhZC10by1oZWFkIHdpbiByYXRlPC90ZXh0PgogIDxyZWN0IHg9IjY0NCIgeT0iMzc2IiB3aWR0aD0iNzUiIGhlaWdodD0iNDAiIHJ4PSI1IiBmaWxsPSIjOTNiNGY3Ii8+CiAgPHRleHQgeD0iNzMxIiB5PSI0MDIiIGNsYXNzPSJib2R5IiBmaWxsPSIjMTgyNDNkIj4xMy45JSAgMjQgd2lucyDCtyAxNDkgbG9zc2VzPC90ZXh0PgogIDx0ZXh0IHg9IjY0NCIgeT0iNDUyIiBjbGFzcz0iYm9keSI+T3ZlcmFsbCByZWNvcmQgYWNyb3NzIGFsbCBiYXR0bGVzPC90ZXh0PgogIDx0ZXh0IHg9IjY0NCIgeT0iNDg0IiBjbGFzcz0iYm9keSI+MTkuMCUgIMK3ICA0MjIgVyAvIDEsNjQyIEw8L3RleHQ+CiAgPHRleHQgeD0iNjQ0IiB5PSI1NDAiIGNsYXNzPSJjYXAiPk9QRU4tV0VJR0hUIE1PREVMPC90ZXh0PgoKICA8bGluZSB4MT0iNjQiIHkxPSI2MTIiIHgyPSIxMTM2IiB5Mj0iNjEyIiBzdHJva2U9IiNlN2U3ZTMiLz4KICA8dGV4dCB4PSI2NCIgeT0iNjQwIiBjbGFzcz0ibm90ZSI+QXJlbmEgcGFnZSB1cGRhdGVkIGxhdGUgTm92ZW1iZXIgMjAyNi4gRUxPIGFuZCB3aW4gcmF0ZXMgcmVmbGVjdCBjb21tdW5pdHkgdm90ZXMsIG5vdCB0aGUgc2FtZSB0YXNrIGFzIGNvbXBvc2l0ZSBkb2N1bWVudCBiZW5jaG1hcmtzLjwvdGV4dD4KICA8dGV4dCB4PSI2NCIgeT0iNjYyIiBjbGFzcz0ibm90ZSI+QSBzZXBhcmF0ZSBDb2RlU09UQSBhcmVuYSBzbmFwc2hvdCBsaXN0cyBkaWZmZXJlbnQgRUxPIHZhbHVlczsgYm90aCBhcmUgcmVwb3J0ZWQgZmlndXJlcyBmcm9tIGRpZmZlcmVudCBjb2xsZWN0aW9ucywgbm90IGEgc2hhcmVkIHJ1bi48L3RleHQ+Cjwvc3ZnPgo=" data-seo-src="deepseek-ocr-arena-blind-test-head-to-head.svg"
+           alt="Paired chart of OCR Arena head-to-head results: Gemini 2.5 Pro ELO 1751 rank 3 with 86.1% wins, DeepSeek OCR ELO 1377 rank 17 with 13.9% wins over 173 battles"
+           width="1200" height="680" loading="lazy" decoding="async">
+      <figcaption>Head-to-head results over 173 blind battles, with ELO ratings and ranks.</figcaption>
+    </figure>
+
+    <p>Gemini 2.5 Pro takes 86.1% of the 173 direct matchups. DeepSeek OCR takes 13.9%. Across every battle on the platform, Gemini 2.5 Pro holds a 65.2% overall record, 1,593 wins against 643 losses. DeepSeek OCR holds 19.0%, with 422 wins and 1,642 losses. The ELO gap is 374 points.</p>
+
+    <p>A blind vote is not measuring the same thing as a composite document score. Someone picking a result may be looking at formatting, at how the reading flow holds up, or at whether the layout survived. A composite metric may not reward any of that. Both views are worth keeping.</p>
+
+    <h2>Reading the caveats that shape each score</h2>
+
+    <p>CodeSOTA dropped its overall power ranking and winner framing. Averaging percentiles across different tasks and evaluation populations did not tell anyone which model fits a document workflow. The tables now keep benchmark and metric apart, and the rows are alphabetical. Matching a dataset name does not mean the versions, prompts or harnesses match either.</p>
+
+    <p>One note repeats on every row of those tables: version and protocol are not recorded. An imported registry flag means the score was pulled in, not that CodeSOTA ran the model again. Missing evidence metadata is left visible rather than filled in.</p>
+
+    <p>MORE's numbers are imported from a README, sampled on 12 July 2026, and the platform labels the source as imported. OCR Arena publishes community votes from its own collection. A separate CodeSOTA arena snapshot lists different ELO values for the same model names. These are reported figures from different places, not one shared run.</p>
+
+    <p>The scores still have value, as long as you treat each one as a claim made under a particular setup. Check that setup against your own documents before you commit to a model.</p>
+
+    <h2>Where this leaves a document pipeline</h2>
+
+    <p>Four rules fall out of the three scoreboards.</p>
+
+    <ul class="checklist">
+      <li>Start with clean pages and structured targets. Reading order, code and catalog extraction are where MORE rates this model highest.</li>
+      <li>Test formulas and dense tables on your own files first. Those are the two lowest subscores on MORE, at 75.67 and 61.63.</li>
+      <li>Compare against a closed model on the same held-out set. A 13.9% blind win rate is a strong hint that output quality still favors Gemini 2.5 Pro for a lot of users.</li>
+      <li>Watch the version. DeepSeek-OCR-2 adds 4.63 points on OmniDocBench over the original, so a number quoted for one version may not describe the other.</li>
+    </ul>
+
+    <p>The model is open weight, so you can run it yourself. If you are weighing that against a hosted route, the <a href="https://deepseekv4flash.com/pricing">pricing page</a> lists the current plans and what each one includes.</p>
+
+    <p>DeepSeek-OCR is usable now, but for a defined slice of document work. It is strongest on structure and weakest on formulas and on the output quality people judge by eye. The v2 release closes part of that distance. The blind-test gap is the number to keep watching.</p>
+
+  </article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <span>© 2026 DeepSeek V4 Flash</span>
+    <span>Independent analysis. Benchmark figures as reported by their publishers.</span>
+  </div>
+</footer>
+
+</body>
+</html>

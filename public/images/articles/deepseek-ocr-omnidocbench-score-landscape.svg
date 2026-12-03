@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700" role="img" aria-labelledby="title desc">
+  <title id="title">OmniDocBench composite scores for DeepSeek-OCR and DeepSeek-OCR-2</title>
+  <desc id="desc">DeepSeek-OCR reports 86.46 and DeepSeek-OCR-2 reports 91.09 on OmniDocBench composite, among 40 observations. Peer models range from about 86 to 94.6.</desc>
+  <defs>
+    <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M60 0H0V60" fill="none" stroke="#efefea" stroke-width="1"/>
+    </pattern>
+    <style>
+      .eyebrow{font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;letter-spacing:2.4px;fill:#2563eb}
+      .h1{font-family:Arial,Helvetica,sans-serif;font-size:36px;font-weight:700;letter-spacing:-.8px;fill:#18243d}
+      .sub{font-family:Arial,Helvetica,sans-serif;font-size:16px;fill:#636363}
+      .label{font-family:Arial,Helvetica,sans-serif;font-size:16px;fill:#5a5a56}
+      .labelhi{font-family:Arial,Helvetica,sans-serif;font-size:17px;font-weight:700;fill:#18243d}
+      .axis{font-family:Arial,Helvetica,sans-serif;font-size:12px;fill:#8a8a86}
+      .value{font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:700;fill:#5a5a56}
+      .valuehi{font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:700;fill:#2563eb}
+      .note{font-family:Arial,Helvetica,sans-serif;font-size:13px;fill:#6b6b66}
+    </style>
+  </defs>
+
+  <rect width="1200" height="700" fill="#fcfcfa"/>
+  <rect width="1200" height="700" fill="url(#grid)"/>
+  <rect x="0" y="0" width="6" height="700" fill="#2563eb"/>
+
+  <text x="64" y="66" class="eyebrow">OMNIDOCBENCH · COMPOSITE · 40 REPORTED OBSERVATIONS</text>
+  <text x="64" y="116" class="h1">A 4.63-point step from DeepSeek-OCR to -OCR-2</text>
+  <text x="64" y="150" class="sub">Reported scores as imported by CodeSOTA. Rows are alphabetical, not a reproduced ranking.</text>
+
+  <line x1="360" y1="192" x2="1090" y2="192" stroke="#dcdcd6"/>
+  <g class="axis" text-anchor="middle">
+    <text x="360" y="182">80</text><text x="542" y="182">85</text><text x="725" y="182">90</text><text x="907" y="182">95</text><text x="1090" y="182">100</text>
+  </g>
+  <g stroke="#eeeeea">
+    <line x1="542" y1="200" x2="542" y2="608"/><line x1="725" y1="200" x2="725" y2="608"/><line x1="907" y1="200" x2="907" y2="608"/><line x1="1090" y1="200" x2="1090" y2="608"/>
+  </g>
+
+  <g>
+    <text x="348" y="230" text-anchor="end" class="label">GLM-OCR</text><rect x="360" y="216" width="817" height="22" rx="3" fill="#d8d8d3"/><text x="1100" y="233" class="value">94.62</text>
+    <text x="348" y="266" text-anchor="end" class="label">PaddleOCR-VL-1.5</text><rect x="360" y="252" width="811" height="22" rx="3" fill="#d8d8d3"/><text x="1100" y="269" class="value">94.50</text>
+    <text x="348" y="302" text-anchor="end" class="label">Qianfan-OCR</text><rect x="360" y="288" width="752" height="22" rx="3" fill="#d8d8d3"/><text x="1100" y="305" class="value">93.12</text>
+    <text x="348" y="338" text-anchor="end" class="label">FireRed-OCR-2B</text><rect x="360" y="324" width="744" height="22" rx="3" fill="#d8d8d3"/><text x="1100" y="341" class="value">92.94</text>
+    <text x="348" y="374" text-anchor="end" class="label">PaddleOCR-VL</text><rect x="360" y="360" width="740" height="22" rx="3" fill="#d8d8d3"/><text x="1100" y="377" class="value">92.86</text>
+    <text x="348" y="410" text-anchor="end" class="labelhi">DeepSeek-OCR-2</text><rect x="360" y="396" width="657" height="22" rx="3" fill="#2563eb"/><text x="1030" y="413" class="valuehi">91.09</text>
+    <text x="348" y="446" text-anchor="end" class="label">MinerU 2.5</text><rect x="360" y="432" width="647" height="22" rx="3" fill="#d8d8d3"/><text x="1100" y="449" class="value">90.67</text>
+    <text x="348" y="482" text-anchor="end" class="label">Gemini 3 Pro</text><rect x="360" y="468" width="637" height="22" rx="3" fill="#d8d8d3"/><text x="1100" y="485" class="value">90.33</text>
+    <text x="348" y="518" text-anchor="end" class="label">Kimi K2.5</text><rect x="360" y="504" width="559" height="22" rx="3" fill="#d8d8d3"/><text x="1100" y="521" class="value">88.80</text>
+    <text x="348" y="554" text-anchor="end" class="label">Gemini 2.5 Pro</text><rect x="360" y="540" width="543" height="22" rx="3" fill="#d8d8d3"/><text x="1100" y="557" class="value">88.03</text>
+    <text x="348" y="590" text-anchor="end" class="label">Qwen2.5-VL</text><rect x="360" y="576" width="516" height="22" rx="3" fill="#d8d8d3"/><text x="1100" y="593" class="value">87.02</text>
+    <text x="348" y="626" text-anchor="end" class="labelhi">DeepSeek-OCR</text><rect x="360" y="612" width="503" height="22" rx="3" fill="#93b4f7"/><text x="876" y="629" class="valuehi">86.46</text>
+  </g>
+
+  <line x1="64" y1="652" x2="1136" y2="652" stroke="#e7e7e3"/>
+  <text x="64" y="678" class="note">Version and protocol are not recorded for these rows. DeepSeek-OCR-2 result dated 28 Jan 2026; the original's result date is not recorded.</text>
+</svg>

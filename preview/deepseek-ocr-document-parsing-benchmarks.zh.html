@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepSeek-OCR 基准实测：表格表现亮眼，公式短板明显，盲测差距突出 | DeepSeek V4 Flash</title>
+<meta name="description" content="DeepSeek-OCR 是独立的开源文档模型，不是搜索 API 的 OCR 端点。MORE 得分 82.91，OmniDocBench 86.46（v2 为 91.09），盲测中对 Gemini 2.5 Pro 胜率 13.9%。">
+<link rel="canonical" href="https://deepseekv4flash.com/articles/deepseek-ocr-document-parsing-benchmarks">
+<meta property="og:type" content="article">
+<meta property="og:title" content="DeepSeek-OCR 基准实测：表格表现亮眼，公式短板明显，盲测差距突出">
+<meta property="og:description" content="三块公开榜单，对 DeepSeek-OCR 给出三种不同结论。这些数字能支持什么，边界在哪里。">
+<meta property="og:url" content="https://deepseekv4flash.com/articles/deepseek-ocr-document-parsing-benchmarks">
+<meta property="og:image" content="https://deepseekv4flash.com/images/articles/deepseek-ocr-more-benchmark-seven-metrics.svg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "DeepSeek-OCR 基准实测：表格表现亮眼，公式短板明显，盲测差距突出",
+  "description": "DeepSeek-OCR 是独立的开源文档模型，不是搜索 API 的 OCR 端点。MORE 得分 82.91，OmniDocBench 86.46（v2 为 91.09），盲测中对 Gemini 2.5 Pro 胜率 13.9%。",
+  "datePublished": "2026-11-28",
+  "dateModified": "2026-12-03",
+  "author": { "@type": "Person", "name": "Cameron Voss" },
+  "publisher": { "@type": "Organization", "name": "DeepSeek V4 Flash", "url": "https://deepseekv4flash.com" },
+  "image": ["https://deepseekv4flash.com/images/articles/deepseek-ocr-more-benchmark-seven-metrics.svg"],
+  "mainEntityOfPage": "https://deepseekv4flash.com/articles/deepseek-ocr-document-parsing-benchmarks"
+}
+</script>
+<style>
+  :root{
+    --page:#fcfcfa; --ink:#171717; --muted:#636363; --faint:#8a8a86;
+    --line:#e7e7e3; --blue:#2563eb; --blue-pale:#f4f7ff; --navy:#18243d;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--page);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:#dbe6ff}
+
+  .site-header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);background:rgba(252,252,250,.94);backdrop-filter:blur(12px)}
+  .site-header__inner{width:min(1200px,calc(100% - 48px));min-height:68px;margin:0 auto;display:flex;align-items:center;gap:56px}
+  .wordmark{font-size:14px;font-weight:750;letter-spacing:-.025em;text-transform:uppercase;white-space:nowrap}
+  .primary-nav{display:flex;gap:32px;font-size:14px}
+  .primary-nav a:hover{color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+
+  .article-container{width:min(720px,calc(100% - 48px));margin:0 auto}
+  .article-header{padding:84px 0 34px;border-bottom:1px solid var(--line)}
+  .eyebrow{margin:0;color:var(--blue);font-size:11px;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+  .article-header h1{margin:16px 0 0;font-size:clamp(30px,4vw,38px);line-height:1.18;letter-spacing:-.03em}
+  .byline{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:22px 0 0;color:var(--muted);font-size:14px}
+  .byline__author{color:var(--ink);font-weight:700}
+  .byline__dot{color:#c9c9c4}
+
+  figure{margin:0}
+  .hero{margin:34px 0 8px;padding:16px;border:1px solid var(--line);border-radius:10px;background:#f2f6fc}
+  .hero img,.inline-figure img{display:block;width:100%;height:auto;border-radius:7px}
+  figcaption{margin:14px 4px 2px;color:var(--muted);font-size:13px;line-height:1.55}
+  .inline-figure{margin:36px 0 34px 50%;width:min(1120px,calc(100vw - 48px));transform:translateX(-50%);padding:16px;border:1px solid var(--line);border-radius:10px;background:#f7f9fc}
+  .inline-figure figcaption{max-width:760px}
+
+  .article-body{padding:30px 0 24px}
+  .article-body p{margin:0 0 25px;font-size:18px;line-height:1.8}
+  .article-body a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+  .article-body h2{margin:52px 0 20px;font-size:29px;line-height:1.2;letter-spacing:-.03em}
+  .article-body ul{margin:0 0 26px;padding:0 0 0 22px}
+  .article-body li{margin:0 0 12px;font-size:18px;line-height:1.75}
+
+  .lede{border-left:3px solid var(--blue);padding:2px 0 2px 18px;color:#3d3d3a}
+
+  .checklist{margin:6px 0 34px;padding:0;list-style:none;display:grid;gap:14px}
+  .checklist li{display:grid;grid-template-columns:20px 1fr;gap:12px;font-size:17px;line-height:1.7}
+  .checklist li::before{content:"";width:9px;height:9px;margin-top:11px;border-radius:2px;background:var(--blue)}
+
+  .tldr{margin:30px 0 10px;padding:22px 24px;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:10px;background:#fff}
+  .tldr__title{margin:0 0 12px;font-size:12px;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:var(--blue)}
+  .tldr ul{margin:0;padding:0 0 0 18px}
+  .tldr li{margin:0 0 9px;font-size:15px;line-height:1.7;color:#3d3d3a}
+  .tldr li:last-child{margin-bottom:0}
+
+  .site-footer{border-top:1px solid var(--line);background:#f8f8f6}
+  .site-footer__inner{width:min(1200px,calc(100% - 48px));margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;padding:34px 0;color:var(--muted);font-size:13px}
+
+  @media (max-width:640px){
+    .site-header__inner{min-height:auto;flex-wrap:wrap;gap:12px;padding:14px 0}
+    .primary-nav{width:100%;justify-content:space-between;gap:12px;font-size:13px}
+    .wordmark{font-size:12px}
+    .article-header{padding-top:58px}
+    .article-header h1{font-size:27px}
+    .article-body p,.article-body li{font-size:17px}
+    .article-body h2{font-size:25px}
+    .inline-figure{overflow-x:auto}
+    .inline-figure img{min-width:680px}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="wordmark" href="https://deepseekv4flash.com/">DeepSeek V4 Flash</a>
+    <nav class="primary-nav" aria-label="Primary">
+      <a href="https://deepseekv4flash.com/articles">Articles</a>
+      <a href="https://deepseekv4flash.com/guides">Guides</a>
+      <a href="https://deepseekv4flash.com/compare">Compare</a>
+      <a href="https://deepseekv4flash.com/pricing">Pricing</a>
+    </nav>
+  </div>
+</header>
+
+<main class="article-container">
+  <header class="article-header">
+    <p class="eyebrow">DeepSeek · 文档解析 · 基准测试</p>
+    <h1>DeepSeek-OCR 基准实测：表格表现亮眼，公式短板明显，盲测差距突出</h1>
+    <p class="byline">
+      <span class="byline__author">By Cameron Voss</span>
+      <span class="byline__dot">·</span>
+      <span>更新于 2026 年 12 月 3 日</span>
+      <span class="byline__dot">·</span>
+      <span>约 5 分钟阅读</span>
+    </p>
+  </header>
+
+  <section class="tldr" aria-labelledby="tldr-heading">
+    <h2 class="tldr__title" id="tldr-heading">摘要速览</h2>
+    <ul>
+      <li>DeepSeek-OCR 是独立的开源文档解析模型，不是搜索 API 套件里按页计费的 OCR 端点。</li>
+      <li>MORE：总分 82.91，八款模型中排第七。阅读顺序 94.36、代码 92.26、目录 88.26 是强项；表格 TEDS 61.63、公式 75.67 是弱项。</li>
+      <li>OmniDocBench composite：DeepSeek-OCR 为 86.46，DeepSeek-OCR-2 为 91.09，相差 4.63 分。两者都是上报分数，版本和协议均未记录。</li>
+      <li>OCR Arena 盲测：在 173 场对战中，Gemini 2.5 Pro 赢得 86.1%。ELO 为 1751 对 1377。</li>
+      <li>实际结论：处理干净页面上的结构化提取很稳；公式和劣质扫描件较弱；在人工盲测里明显落后于顶级闭源模型。</li>
+    </ul>
+  </section>
+
+  <figure class="hero">
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDcyMCIgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzIwIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyI+CiAgPHRpdGxlIGlkPSJ0aXRsZSI+RGVlcFNlZWstT0NSIG9uIHRoZSBNT1JFIGRvY3VtZW50IHVuZGVyc3RhbmRpbmcgYmVuY2htYXJrPC90aXRsZT4KICA8ZGVzYyBpZD0iZGVzYyI+RGVlcFNlZWstT0NSIHNjb3JlcyA4Mi45MSBvdmVyYWxsLCBzZXZlbnRoIG9mIGVpZ2h0IG1vZGVscy4gU3Vic2NvcmVzOiB0ZXh0IDg1LjI3LCBmb3JtdWxhIDc1LjY3LCB0YWJsZSA2MS42MywgY29kZSA5Mi4yNiwgY2F0YWxvZyA4OC4yNiwgcmVhZCBvcmRlciA5NC4zNi48L2Rlc2M+CiAgPGRlZnM+CiAgICA8cGF0dGVybiBpZD0iZ3JpZCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHBhdGggZD0iTTYwIDBIMFY2MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWZlZmVhIiBzdHJva2Utd2lkdGg9IjEiLz4KICAgIDwvcGF0dGVybj4KICAgIDxzdHlsZT4KICAgICAgLmV5ZWJyb3d7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjEzcHg7Zm9udC13ZWlnaHQ6NzAwO2xldHRlci1zcGFjaW5nOjIuNHB4O2ZpbGw6IzI1NjNlYn0KICAgICAgLmgxe2ZvbnQtZmFtaWx5OkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmO2ZvbnQtc2l6ZTozNnB4O2ZvbnQtd2VpZ2h0OjcwMDtsZXR0ZXItc3BhY2luZzotLjhweDtmaWxsOiMxODI0M2R9CiAgICAgIC5zdWJ7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjE2cHg7ZmlsbDojNjM2MzYzfQogICAgICAubGFiZWx7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjE4cHg7Zm9udC13ZWlnaHQ6NzAwO2ZpbGw6IzE4MjQzZH0KICAgICAgLnN1YmxhYmVse2ZvbnQtZmFtaWx5OkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmO2ZvbnQtc2l6ZToxMnB4O2ZpbGw6IzhhOGE4Nn0KICAgICAgLmF4aXN7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjEycHg7ZmlsbDojOGE4YTg2fQogICAgICAudmFsdWV7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjE3cHg7Zm9udC13ZWlnaHQ6NzAwO2ZpbGw6IzE4MjQzZH0KICAgICAgLm5vdGV7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjEzcHg7ZmlsbDojNmI2YjY2fQogICAgICAudGFne2ZvbnQtZmFtaWx5OkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmO2ZvbnQtc2l6ZToxMnB4O2ZvbnQtd2VpZ2h0OjcwMDtsZXR0ZXItc3BhY2luZzoxcHg7ZmlsbDojMjU2M2VifQogICAgPC9zdHlsZT4KICA8L2RlZnM+CgogIDxyZWN0IHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjcyMCIgZmlsbD0iI2ZjZmNmYSIvPgogIDxyZWN0IHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjcyMCIgZmlsbD0idXJsKCNncmlkKSIvPgogIDxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSI2IiBoZWlnaHQ9IjcyMCIgZmlsbD0iIzI1NjNlYiIvPgoKICA8dGV4dCB4PSI2NCIgeT0iNjYiIGNsYXNzPSJleWVicm93Ij5NT1JFIMK3IERPQ1VNRU5UIFVOREVSU1RBTkRJTkcgwrcgVVBEQVRFRCAxMiBKVUwgMjAyNjwvdGV4dD4KICA8dGV4dCB4PSI2NCIgeT0iMTE2IiBjbGFzcz0iaDEiPkRlZXBTZWVrLU9DUjogODIuOTEgb3ZlcmFsbCwgc2V2ZW50aCBvZiBlaWdodDwvdGV4dD4KICA8dGV4dCB4PSI2NCIgeT0iMTUwIiBjbGFzcz0ic3ViIj5PbmUgb3ZlcmFsbCBzY29yZSBhbmQgc2l4IHRhc2sgc2NvcmVzLiBUaGUgc3ByZWFkIG1hdHRlcnMgbW9yZSB0aGFuIHRoZSBhdmVyYWdlLjwvdGV4dD4KCiAgPGxpbmUgeDE9IjMzMCIgeTE9IjE5NiIgeDI9IjExMjAiIHkyPSIxOTYiIHN0cm9rZT0iI2RjZGNkNiIvPgogIDxnIGNsYXNzPSJheGlzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4KICAgIDx0ZXh0IHg9IjMzMCIgeT0iMTg2Ij4wPC90ZXh0Pjx0ZXh0IHg9IjUyOCIgeT0iMTg2Ij4yNTwvdGV4dD48dGV4dCB4PSI3MjUiIHk9IjE4NiI+NTA8L3RleHQ+PHRleHQgeD0iOTIzIiB5PSIxODYiPjc1PC90ZXh0Pjx0ZXh0IHg9IjExMjAiIHk9IjE4NiI+MTAwPC90ZXh0PgogIDwvZz4KICA8ZyBzdHJva2U9IiNlZWVlZWEiPgogICAgPGxpbmUgeDE9IjUyOCIgeTE9IjIwNCIgeDI9IjUyOCIgeTI9IjY1MiIvPjxsaW5lIHgxPSI3MjUiIHkxPSIyMDQiIHgyPSI3MjUiIHkyPSI2NTIiLz48bGluZSB4MT0iOTIzIiB5MT0iMjA0IiB4Mj0iOTIzIiB5Mj0iNjUyIi8+PGxpbmUgeDE9IjExMjAiIHkxPSIyMDQiIHgyPSIxMTIwIiB5Mj0iNjUyIi8+CiAgPC9nPgoKICA8Zz4KICAgIDx0ZXh0IHg9IjMxNiIgeT0iMjM3IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ibGFiZWwiPk92ZXJhbGw8L3RleHQ+CiAgICA8cmVjdCB4PSIzMzAiIHk9IjIxOCIgd2lkdGg9IjY1NCIgaGVpZ2h0PSIzMCIgcng9IjQiIGZpbGw9IiMyNTYzZWIiLz4KICAgIDx0ZXh0IHg9IjExMjAiIHk9IjIzOSIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9InZhbHVlIiBmaWxsPSIjZmZmZmZmIj44Mi45MTwvdGV4dD4KICAgIDx0ZXh0IHg9IjMxNiIgeT0iMjU3IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ic3VibGFiZWwiPnJhbmsgNyAvIDg8L3RleHQ+CiAgPC9nPgogIDxnPgogICAgPHRleHQgeD0iMzE2IiB5PSIyOTkiIHRleHQtYW5jaG9yPSJlbmQiIGNsYXNzPSJsYWJlbCI+VGV4dDwvdGV4dD4KICAgIDx0ZXh0IHg9IjMxNiIgeT0iMzE3IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ic3VibGFiZWwiPk5lZDwvdGV4dD4KICAgIDxyZWN0IHg9IjMzMCIgeT0iMjgwIiB3aWR0aD0iNjcyIiBoZWlnaHQ9IjMwIiByeD0iNCIgZmlsbD0iIzkzYjRmNyIvPgogICAgPHRleHQgeD0iMTAwOCIgeT0iMzAxIiBjbGFzcz0idmFsdWUiPjg1LjI3PC90ZXh0PgogIDwvZz4KICA8Zz4KICAgIDx0ZXh0IHg9IjMxNiIgeT0iMzU5IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ibGFiZWwiPkZvcm11bGE8L3RleHQ+CiAgICA8dGV4dCB4PSIzMTYiIHk9IjM3NyIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9InN1YmxhYmVsIj5DZG08L3RleHQ+CiAgICA8cmVjdCB4PSIzMzAiIHk9IjM0MCIgd2lkdGg9IjU5NyIgaGVpZ2h0PSIzMCIgcng9IjQiIGZpbGw9IiNjN2Q3ZmIiLz4KICAgIDx0ZXh0IHg9IjkzMyIgeT0iMzYxIiBjbGFzcz0idmFsdWUiPjc1LjY3PC90ZXh0PgogIDwvZz4KICA8Zz4KICAgIDx0ZXh0IHg9IjMxNiIgeT0iNDE5IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ibGFiZWwiPlRhYmxlPC90ZXh0PgogICAgPHRleHQgeD0iMzE2IiB5PSI0MzciIHRleHQtYW5jaG9yPSJlbmQiIGNsYXNzPSJzdWJsYWJlbCI+VGVkczwvdGV4dD4KICAgIDxyZWN0IHg9IjMzMCIgeT0iNDAwIiB3aWR0aD0iNDg2IiBoZWlnaHQ9IjMwIiByeD0iNCIgZmlsbD0iI2UyYTc2YiIvPgogICAgPHRleHQgeD0iODIyIiB5PSI0MjEiIGNsYXNzPSJ2YWx1ZSI+NjEuNjM8L3RleHQ+CiAgPC9nPgogIDxnPgogICAgPHRleHQgeD0iMzE2IiB5PSI0NzkiIHRleHQtYW5jaG9yPSJlbmQiIGNsYXNzPSJsYWJlbCI+Q29kZTwvdGV4dD4KICAgIDx0ZXh0IHg9IjMxNiIgeT0iNDk3IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ic3VibGFiZWwiPk5lZDwvdGV4dD4KICAgIDxyZWN0IHg9IjMzMCIgeT0iNDYwIiB3aWR0aD0iNzI4IiBoZWlnaHQ9IjMwIiByeD0iNCIgZmlsbD0iIzkzYjRmNyIvPgogICAgPHRleHQgeD0iMTA2NCIgeT0iNDgxIiBjbGFzcz0idmFsdWUiPjkyLjI2PC90ZXh0PgogIDwvZz4KICA8Zz4KICAgIDx0ZXh0IHg9IjMxNiIgeT0iNTM5IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ibGFiZWwiPkNhdGFsb2c8L3RleHQ+CiAgICA8dGV4dCB4PSIzMTYiIHk9IjU1NyIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9InN1YmxhYmVsIj5OZWQ8L3RleHQ+CiAgICA8cmVjdCB4PSIzMzAiIHk9IjU0MCIgd2lkdGg9IjY5NiIgaGVpZ2h0PSIzMCIgcng9IjQiIGZpbGw9IiM5M2I0ZjciLz4KICAgIDx0ZXh0IHg9IjEwMzIiIHk9IjU2MSIgY2xhc3M9InZhbHVlIj44OC4yNjwvdGV4dD4KICA8L2c+CiAgPGc+CiAgICA8dGV4dCB4PSIzMTYiIHk9IjU5OSIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9ImxhYmVsIj5SZWFkIG9yZGVyPC90ZXh0PgogICAgPHRleHQgeD0iMzE2IiB5PSI2MTciIHRleHQtYW5jaG9yPSJlbmQiIGNsYXNzPSJzdWJsYWJlbCI+TmVkPC90ZXh0PgogICAgPHJlY3QgeD0iMzMwIiB5PSI2MjAiIHdpZHRoPSI3NDQiIGhlaWdodD0iMzAiIHJ4PSI0IiBmaWxsPSIjOTNiNGY3Ii8+CiAgICA8dGV4dCB4PSIxMDgwIiB5PSI2NDEiIGNsYXNzPSJ2YWx1ZSI+OTQuMzY8L3RleHQ+CiAgPC9nPgoKICA8bGluZSB4MT0iNjQiIHkxPSI2NzIiIHgyPSIxMTM2IiB5Mj0iNjcyIiBzdHJva2U9IiNlN2U3ZTMiLz4KICA8dGV4dCB4PSI2NCIgeT0iNjk4IiBjbGFzcz0ibm90ZSI+SW1wb3J0ZWQgZnJvbSB0aGUgTU9SRSBSRUFETUUsIHNhbXBsZWQgMTIgSnVsIDIwMjYuIEhpZ2hlciBpcyBiZXR0ZXIgb24gZXZlcnkgbWV0cmljLjwvdGV4dD4KPC9zdmc+Cg==" data-seo-src="deepseek-ocr-more-benchmark-seven-metrics.svg"
+         alt="DeepSeek-OCR 在 MORE 基准上的七项得分：总分 82.91、文本 85.27、公式 75.67、表格 61.63、代码 92.26、目录 88.26、阅读顺序 94.36"
+         width="1200" height="720" loading="eager" decoding="async">
+    <figcaption>MORE 上有一个总分和六个分项，分差比排名更值得看。</figcaption>
+  </figure>
+
+  <article class="article-body">
+
+    <p class="lede">DeepSeek-OCR 是一个独立的模型。这一点得先说清楚，因为它很容易和搜索 API 套件里的 OCR 端点混为一谈，后者是按每 1,000 页计费的。这里说的是一个开源权重的视觉语言模型，可以自己下载来跑。DeepSeek 把它发布出来，是为了验证一个思路：文档页面可以被压缩成数量很少的视觉 token，语言模型依然能读懂。</p>
+
+    <p>现在有三块公开榜单记录了它的成绩。它们彼此并不一致，而不一致的地方恰恰值得看。</p>
+
+    <h2>一个模型，三块意见相左的榜单</h2>
+
+    <p>MORE 是一个文档理解基准，由 Long Xu 和一组研究者构建，结果更新于 2026 年 7 月 12 日。DeepSeek-OCR 总分 82.91，在列出的八款模型中排第七。排在它前面的是 HunyuanOCR 的 92.42、Gemini 3 的 91.61 和 PaddleOCR-VL 的 87.96。</p>
+
+    <p>OmniDocBench 测的是文档解析。CodeSOTA 维护着一张 composite 表，收录了 40 条上报观测，其中 DeepSeek-OCR 记为 86.46，DeepSeek-OCR-2 记为 91.09。</p>
+
+    <p>OCR Arena 用的是另一套办法。它把两份匿名的 OCR 输出摆到投票者面前，让人选哪份更好。在 DeepSeek OCR 与 Gemini 2.5 Pro 的对比页上，更新于 2026 年 11 月下旬，两者打了 173 场。Gemini 2.5 Pro 赢了其中 86.1%，149 胜 24 负，ELO 1751，排第三。DeepSeek OCR 是 1377，排第十七。</p>
+
+    <p>一张表上排第七，另一张表上居中，盲测里五场输四场。这三个说法描述的都是同一个模型。该看哪个数字，取决于你要做什么。</p>
+
+    <h2>MORE：82.91 的总分掩盖了巨大的分项差距</h2>
+
+    <p>总分把相差 30 多分的分项揉到了一起。</p>
+
+    <figure class="inline-figure">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDcyMCIgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzIwIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyI+CiAgPHRpdGxlIGlkPSJ0aXRsZSI+RGVlcFNlZWstT0NSIG9uIHRoZSBNT1JFIGRvY3VtZW50IHVuZGVyc3RhbmRpbmcgYmVuY2htYXJrPC90aXRsZT4KICA8ZGVzYyBpZD0iZGVzYyI+RGVlcFNlZWstT0NSIHNjb3JlcyA4Mi45MSBvdmVyYWxsLCBzZXZlbnRoIG9mIGVpZ2h0IG1vZGVscy4gU3Vic2NvcmVzOiB0ZXh0IDg1LjI3LCBmb3JtdWxhIDc1LjY3LCB0YWJsZSA2MS42MywgY29kZSA5Mi4yNiwgY2F0YWxvZyA4OC4yNiwgcmVhZCBvcmRlciA5NC4zNi48L2Rlc2M+CiAgPGRlZnM+CiAgICA8cGF0dGVybiBpZD0iZ3JpZCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHBhdGggZD0iTTYwIDBIMFY2MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWZlZmVhIiBzdHJva2Utd2lkdGg9IjEiLz4KICAgIDwvcGF0dGVybj4KICAgIDxzdHlsZT4KICAgICAgLmV5ZWJyb3d7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjEzcHg7Zm9udC13ZWlnaHQ6NzAwO2xldHRlci1zcGFjaW5nOjIuNHB4O2ZpbGw6IzI1NjNlYn0KICAgICAgLmgxe2ZvbnQtZmFtaWx5OkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmO2ZvbnQtc2l6ZTozNnB4O2ZvbnQtd2VpZ2h0OjcwMDtsZXR0ZXItc3BhY2luZzotLjhweDtmaWxsOiMxODI0M2R9CiAgICAgIC5zdWJ7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjE2cHg7ZmlsbDojNjM2MzYzfQogICAgICAubGFiZWx7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjE4cHg7Zm9udC13ZWlnaHQ6NzAwO2ZpbGw6IzE4MjQzZH0KICAgICAgLnN1YmxhYmVse2ZvbnQtZmFtaWx5OkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmO2ZvbnQtc2l6ZToxMnB4O2ZpbGw6IzhhOGE4Nn0KICAgICAgLmF4aXN7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjEycHg7ZmlsbDojOGE4YTg2fQogICAgICAudmFsdWV7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjE3cHg7Zm9udC13ZWlnaHQ6NzAwO2ZpbGw6IzE4MjQzZH0KICAgICAgLm5vdGV7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjEzcHg7ZmlsbDojNmI2YjY2fQogICAgICAudGFne2ZvbnQtZmFtaWx5OkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmO2ZvbnQtc2l6ZToxMnB4O2ZvbnQtd2VpZ2h0OjcwMDtsZXR0ZXItc3BhY2luZzoxcHg7ZmlsbDojMjU2M2VifQogICAgPC9zdHlsZT4KICA8L2RlZnM+CgogIDxyZWN0IHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjcyMCIgZmlsbD0iI2ZjZmNmYSIvPgogIDxyZWN0IHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjcyMCIgZmlsbD0idXJsKCNncmlkKSIvPgogIDxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSI2IiBoZWlnaHQ9IjcyMCIgZmlsbD0iIzI1NjNlYiIvPgoKICA8dGV4dCB4PSI2NCIgeT0iNjYiIGNsYXNzPSJleWVicm93Ij5NT1JFIMK3IERPQ1VNRU5UIFVOREVSU1RBTkRJTkcgwrcgVVBEQVRFRCAxMiBKVUwgMjAyNjwvdGV4dD4KICA8dGV4dCB4PSI2NCIgeT0iMTE2IiBjbGFzcz0iaDEiPkRlZXBTZWVrLU9DUjogODIuOTEgb3ZlcmFsbCwgc2V2ZW50aCBvZiBlaWdodDwvdGV4dD4KICA8dGV4dCB4PSI2NCIgeT0iMTUwIiBjbGFzcz0ic3ViIj5PbmUgb3ZlcmFsbCBzY29yZSBhbmQgc2l4IHRhc2sgc2NvcmVzLiBUaGUgc3ByZWFkIG1hdHRlcnMgbW9yZSB0aGFuIHRoZSBhdmVyYWdlLjwvdGV4dD4KCiAgPGxpbmUgeDE9IjMzMCIgeTE9IjE5NiIgeDI9IjExMjAiIHkyPSIxOTYiIHN0cm9rZT0iI2RjZGNkNiIvPgogIDxnIGNsYXNzPSJheGlzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4KICAgIDx0ZXh0IHg9IjMzMCIgeT0iMTg2Ij4wPC90ZXh0Pjx0ZXh0IHg9IjUyOCIgeT0iMTg2Ij4yNTwvdGV4dD48dGV4dCB4PSI3MjUiIHk9IjE4NiI+NTA8L3RleHQ+PHRleHQgeD0iOTIzIiB5PSIxODYiPjc1PC90ZXh0Pjx0ZXh0IHg9IjExMjAiIHk9IjE4NiI+MTAwPC90ZXh0PgogIDwvZz4KICA8ZyBzdHJva2U9IiNlZWVlZWEiPgogICAgPGxpbmUgeDE9IjUyOCIgeTE9IjIwNCIgeDI9IjUyOCIgeTI9IjY1MiIvPjxsaW5lIHgxPSI3MjUiIHkxPSIyMDQiIHgyPSI3MjUiIHkyPSI2NTIiLz48bGluZSB4MT0iOTIzIiB5MT0iMjA0IiB4Mj0iOTIzIiB5Mj0iNjUyIi8+PGxpbmUgeDE9IjExMjAiIHkxPSIyMDQiIHgyPSIxMTIwIiB5Mj0iNjUyIi8+CiAgPC9nPgoKICA8Zz4KICAgIDx0ZXh0IHg9IjMxNiIgeT0iMjM3IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ibGFiZWwiPk92ZXJhbGw8L3RleHQ+CiAgICA8cmVjdCB4PSIzMzAiIHk9IjIxOCIgd2lkdGg9IjY1NCIgaGVpZ2h0PSIzMCIgcng9IjQiIGZpbGw9IiMyNTYzZWIiLz4KICAgIDx0ZXh0IHg9IjExMjAiIHk9IjIzOSIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9InZhbHVlIiBmaWxsPSIjZmZmZmZmIj44Mi45MTwvdGV4dD4KICAgIDx0ZXh0IHg9IjMxNiIgeT0iMjU3IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ic3VibGFiZWwiPnJhbmsgNyAvIDg8L3RleHQ+CiAgPC9nPgogIDxnPgogICAgPHRleHQgeD0iMzE2IiB5PSIyOTkiIHRleHQtYW5jaG9yPSJlbmQiIGNsYXNzPSJsYWJlbCI+VGV4dDwvdGV4dD4KICAgIDx0ZXh0IHg9IjMxNiIgeT0iMzE3IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ic3VibGFiZWwiPk5lZDwvdGV4dD4KICAgIDxyZWN0IHg9IjMzMCIgeT0iMjgwIiB3aWR0aD0iNjcyIiBoZWlnaHQ9IjMwIiByeD0iNCIgZmlsbD0iIzkzYjRmNyIvPgogICAgPHRleHQgeD0iMTAwOCIgeT0iMzAxIiBjbGFzcz0idmFsdWUiPjg1LjI3PC90ZXh0PgogIDwvZz4KICA8Zz4KICAgIDx0ZXh0IHg9IjMxNiIgeT0iMzU5IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ibGFiZWwiPkZvcm11bGE8L3RleHQ+CiAgICA8dGV4dCB4PSIzMTYiIHk9IjM3NyIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9InN1YmxhYmVsIj5DZG08L3RleHQ+CiAgICA8cmVjdCB4PSIzMzAiIHk9IjM0MCIgd2lkdGg9IjU5NyIgaGVpZ2h0PSIzMCIgcng9IjQiIGZpbGw9IiNjN2Q3ZmIiLz4KICAgIDx0ZXh0IHg9IjkzMyIgeT0iMzYxIiBjbGFzcz0idmFsdWUiPjc1LjY3PC90ZXh0PgogIDwvZz4KICA8Zz4KICAgIDx0ZXh0IHg9IjMxNiIgeT0iNDE5IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ibGFiZWwiPlRhYmxlPC90ZXh0PgogICAgPHRleHQgeD0iMzE2IiB5PSI0MzciIHRleHQtYW5jaG9yPSJlbmQiIGNsYXNzPSJzdWJsYWJlbCI+VGVkczwvdGV4dD4KICAgIDxyZWN0IHg9IjMzMCIgeT0iNDAwIiB3aWR0aD0iNDg2IiBoZWlnaHQ9IjMwIiByeD0iNCIgZmlsbD0iI2UyYTc2YiIvPgogICAgPHRleHQgeD0iODIyIiB5PSI0MjEiIGNsYXNzPSJ2YWx1ZSI+NjEuNjM8L3RleHQ+CiAgPC9nPgogIDxnPgogICAgPHRleHQgeD0iMzE2IiB5PSI0NzkiIHRleHQtYW5jaG9yPSJlbmQiIGNsYXNzPSJsYWJlbCI+Q29kZTwvdGV4dD4KICAgIDx0ZXh0IHg9IjMxNiIgeT0iNDk3IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ic3VibGFiZWwiPk5lZDwvdGV4dD4KICAgIDxyZWN0IHg9IjMzMCIgeT0iNDYwIiB3aWR0aD0iNzI4IiBoZWlnaHQ9IjMwIiByeD0iNCIgZmlsbD0iIzkzYjRmNyIvPgogICAgPHRleHQgeD0iMTA2NCIgeT0iNDgxIiBjbGFzcz0idmFsdWUiPjkyLjI2PC90ZXh0PgogIDwvZz4KICA8Zz4KICAgIDx0ZXh0IHg9IjMxNiIgeT0iNTM5IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ibGFiZWwiPkNhdGFsb2c8L3RleHQ+CiAgICA8dGV4dCB4PSIzMTYiIHk9IjU1NyIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9InN1YmxhYmVsIj5OZWQ8L3RleHQ+CiAgICA8cmVjdCB4PSIzMzAiIHk9IjU0MCIgd2lkdGg9IjY5NiIgaGVpZ2h0PSIzMCIgcng9IjQiIGZpbGw9IiM5M2I0ZjciLz4KICAgIDx0ZXh0IHg9IjEwMzIiIHk9IjU2MSIgY2xhc3M9InZhbHVlIj44OC4yNjwvdGV4dD4KICA8L2c+CiAgPGc+CiAgICA8dGV4dCB4PSIzMTYiIHk9IjU5OSIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9ImxhYmVsIj5SZWFkIG9yZGVyPC90ZXh0PgogICAgPHRleHQgeD0iMzE2IiB5PSI2MTciIHRleHQtYW5jaG9yPSJlbmQiIGNsYXNzPSJzdWJsYWJlbCI+TmVkPC90ZXh0PgogICAgPHJlY3QgeD0iMzMwIiB5PSI2MjAiIHdpZHRoPSI3NDQiIGhlaWdodD0iMzAiIHJ4PSI0IiBmaWxsPSIjOTNiNGY3Ii8+CiAgICA8dGV4dCB4PSIxMDgwIiB5PSI2NDEiIGNsYXNzPSJ2YWx1ZSI+OTQuMzY8L3RleHQ+CiAgPC9nPgoKICA8bGluZSB4MT0iNjQiIHkxPSI2NzIiIHgyPSIxMTM2IiB5Mj0iNjcyIiBzdHJva2U9IiNlN2U3ZTMiLz4KICA8dGV4dCB4PSI2NCIgeT0iNjk4IiBjbGFzcz0ibm90ZSI+SW1wb3J0ZWQgZnJvbSB0aGUgTU9SRSBSRUFETUUsIHNhbXBsZWQgMTIgSnVsIDIwMjYuIEhpZ2hlciBpcyBiZXR0ZXIgb24gZXZlcnkgbWV0cmljLjwvdGV4dD4KPC9zdmc+Cg==" data-seo-src="deepseek-ocr-more-benchmark-seven-metrics.svg"
+           alt="DeepSeek-OCR 的 MORE 分项得分柱状图：阅读顺序 94.36、代码 92.26、目录 88.26、文本 85.27、公式 75.67、表格 61.63"
+           width="1200" height="720" loading="lazy" decoding="async">
+      <figcaption>DeepSeek-OCR 的 MORE 分项得分。阅读顺序、代码、目录领先，表格结构和公式落后。</figcaption>
+    </figure>
+
+    <p>阅读顺序 94.36。代码 92.26，目录 88.26。文本 85.27。公式掉到 75.67，表格 TEDS 更低，只有 61.63。表格是七项里最弱的一项，远低于其他模型。同一项指标上，Gemini 3 报 81.02，PaddleOCR-VL 报 96.29，Qwen3-VL 报 92.38。</p>
+
+    <p>这个分差比排名更能说明问题。如果你的流程是从干净文档里提取阅读顺序、代码块或目录条目，那你用的是这个模型最擅长的能力。如果流程跑在公式密集的论文或密集表格上，那你一开始踩的就是它最弱的两项。</p>
+
+    <h2>OmniDocBench：v2 版本提升了 4.63 分</h2>
+
+    <p>CodeSOTA 记录 DeepSeek-OCR 在 OmniDocBench composite 上是 86.46，DeepSeek-OCR-2 是 91.09。v2 的数字来自一条 2026 年 1 月 28 日的结果，2026 年 5 月 15 日从一个公开论文索引导入。原版没有记录结果日期，是 2026 年 4 月 20 日从 CodeSOTA API 导入的。</p>
+
+    <figure class="inline-figure">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDcwMCIgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyI+CiAgPHRpdGxlIGlkPSJ0aXRsZSI+T21uaURvY0JlbmNoIGNvbXBvc2l0ZSBzY29yZXMgZm9yIERlZXBTZWVrLU9DUiBhbmQgRGVlcFNlZWstT0NSLTI8L3RpdGxlPgogIDxkZXNjIGlkPSJkZXNjIj5EZWVwU2Vlay1PQ1IgcmVwb3J0cyA4Ni40NiBhbmQgRGVlcFNlZWstT0NSLTIgcmVwb3J0cyA5MS4wOSBvbiBPbW5pRG9jQmVuY2ggY29tcG9zaXRlLCBhbW9uZyA0MCBvYnNlcnZhdGlvbnMuIFBlZXIgbW9kZWxzIHJhbmdlIGZyb20gYWJvdXQgODYgdG8gOTQuNi48L2Rlc2M+CiAgPGRlZnM+CiAgICA8cGF0dGVybiBpZD0iZ3JpZCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHBhdGggZD0iTTYwIDBIMFY2MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWZlZmVhIiBzdHJva2Utd2lkdGg9IjEiLz4KICAgIDwvcGF0dGVybj4KICAgIDxzdHlsZT4KICAgICAgLmV5ZWJyb3d7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjEzcHg7Zm9udC13ZWlnaHQ6NzAwO2xldHRlci1zcGFjaW5nOjIuNHB4O2ZpbGw6IzI1NjNlYn0KICAgICAgLmgxe2ZvbnQtZmFtaWx5OkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmO2ZvbnQtc2l6ZTozNnB4O2ZvbnQtd2VpZ2h0OjcwMDtsZXR0ZXItc3BhY2luZzotLjhweDtmaWxsOiMxODI0M2R9CiAgICAgIC5zdWJ7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjE2cHg7ZmlsbDojNjM2MzYzfQogICAgICAubGFiZWx7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjE2cHg7ZmlsbDojNWE1YTU2fQogICAgICAubGFiZWxoaXtmb250LWZhbWlseTpBcmlhbCxIZWx2ZXRpY2Esc2Fucy1zZXJpZjtmb250LXNpemU6MTdweDtmb250LXdlaWdodDo3MDA7ZmlsbDojMTgyNDNkfQogICAgICAuYXhpc3tmb250LWZhbWlseTpBcmlhbCxIZWx2ZXRpY2Esc2Fucy1zZXJpZjtmb250LXNpemU6MTJweDtmaWxsOiM4YThhODZ9CiAgICAgIC52YWx1ZXtmb250LWZhbWlseTpBcmlhbCxIZWx2ZXRpY2Esc2Fucy1zZXJpZjtmb250LXNpemU6MTVweDtmb250LXdlaWdodDo3MDA7ZmlsbDojNWE1YTU2fQogICAgICAudmFsdWVoaXtmb250LWZhbWlseTpBcmlhbCxIZWx2ZXRpY2Esc2Fucy1zZXJpZjtmb250LXNpemU6MTZweDtmb250LXdlaWdodDo3MDA7ZmlsbDojMjU2M2VifQogICAgICAubm90ZXtmb250LWZhbWlseTpBcmlhbCxIZWx2ZXRpY2Esc2Fucy1zZXJpZjtmb250LXNpemU6MTNweDtmaWxsOiM2YjZiNjZ9CiAgICA8L3N0eWxlPgogIDwvZGVmcz4KCiAgPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzAwIiBmaWxsPSIjZmNmY2ZhIi8+CiAgPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzAwIiBmaWxsPSJ1cmwoI2dyaWQpIi8+CiAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjYiIGhlaWdodD0iNzAwIiBmaWxsPSIjMjU2M2ViIi8+CgogIDx0ZXh0IHg9IjY0IiB5PSI2NiIgY2xhc3M9ImV5ZWJyb3ciPk9NTklET0NCRU5DSCDCtyBDT01QT1NJVEUgwrcgNDAgUkVQT1JURUQgT0JTRVJWQVRJT05TPC90ZXh0PgogIDx0ZXh0IHg9IjY0IiB5PSIxMTYiIGNsYXNzPSJoMSI+QSA0LjYzLXBvaW50IHN0ZXAgZnJvbSBEZWVwU2Vlay1PQ1IgdG8gLU9DUi0yPC90ZXh0PgogIDx0ZXh0IHg9IjY0IiB5PSIxNTAiIGNsYXNzPSJzdWIiPlJlcG9ydGVkIHNjb3JlcyBhcyBpbXBvcnRlZCBieSBDb2RlU09UQS4gUm93cyBhcmUgYWxwaGFiZXRpY2FsLCBub3QgYSByZXByb2R1Y2VkIHJhbmtpbmcuPC90ZXh0PgoKICA8bGluZSB4MT0iMzYwIiB5MT0iMTkyIiB4Mj0iMTA5MCIgeTI9IjE5MiIgc3Ryb2tlPSIjZGNkY2Q2Ii8+CiAgPGcgY2xhc3M9ImF4aXMiIHRleHQtYW5jaG9yPSJtaWRkbGUiPgogICAgPHRleHQgeD0iMzYwIiB5PSIxODIiPjgwPC90ZXh0Pjx0ZXh0IHg9IjU0MiIgeT0iMTgyIj44NTwvdGV4dD48dGV4dCB4PSI3MjUiIHk9IjE4MiI+OTA8L3RleHQ+PHRleHQgeD0iOTA3IiB5PSIxODIiPjk1PC90ZXh0Pjx0ZXh0IHg9IjEwOTAiIHk9IjE4MiI+MTAwPC90ZXh0PgogIDwvZz4KICA8ZyBzdHJva2U9IiNlZWVlZWEiPgogICAgPGxpbmUgeDE9IjU0MiIgeTE9IjIwMCIgeDI9IjU0MiIgeTI9IjYwOCIvPjxsaW5lIHgxPSI3MjUiIHkxPSIyMDAiIHgyPSI3MjUiIHkyPSI2MDgiLz48bGluZSB4MT0iOTA3IiB5MT0iMjAwIiB4Mj0iOTA3IiB5Mj0iNjA4Ii8+PGxpbmUgeDE9IjEwOTAiIHkxPSIyMDAiIHgyPSIxMDkwIiB5Mj0iNjA4Ii8+CiAgPC9nPgoKICA8Zz4KICAgIDx0ZXh0IHg9IjM0OCIgeT0iMjMwIiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ibGFiZWwiPkdMTS1PQ1I8L3RleHQ+PHJlY3QgeD0iMzYwIiB5PSIyMTYiIHdpZHRoPSI4MTciIGhlaWdodD0iMjIiIHJ4PSIzIiBmaWxsPSIjZDhkOGQzIi8+PHRleHQgeD0iMTEwMCIgeT0iMjMzIiBjbGFzcz0idmFsdWUiPjk0LjYyPC90ZXh0PgogICAgPHRleHQgeD0iMzQ4IiB5PSIyNjYiIHRleHQtYW5jaG9yPSJlbmQiIGNsYXNzPSJsYWJlbCI+UGFkZGxlT0NSLVZMLTEuNTwvdGV4dD48cmVjdCB4PSIzNjAiIHk9IjI1MiIgd2lkdGg9IjgxMSIgaGVpZ2h0PSIyMiIgcng9IjMiIGZpbGw9IiNkOGQ4ZDMiLz48dGV4dCB4PSIxMTAwIiB5PSIyNjkiIGNsYXNzPSJ2YWx1ZSI+OTQuNTA8L3RleHQ+CiAgICA8dGV4dCB4PSIzNDgiIHk9IjMwMiIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9ImxhYmVsIj5RaWFuZmFuLU9DUjwvdGV4dD48cmVjdCB4PSIzNjAiIHk9IjI4OCIgd2lkdGg9Ijc1MiIgaGVpZ2h0PSIyMiIgcng9IjMiIGZpbGw9IiNkOGQ4ZDMiLz48dGV4dCB4PSIxMTAwIiB5PSIzMDUiIGNsYXNzPSJ2YWx1ZSI+OTMuMTI8L3RleHQ+CiAgICA8dGV4dCB4PSIzNDgiIHk9IjMzOCIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9ImxhYmVsIj5GaXJlUmVkLU9DUi0yQjwvdGV4dD48cmVjdCB4PSIzNjAiIHk9IjMyNCIgd2lkdGg9Ijc0NCIgaGVpZ2h0PSIyMiIgcng9IjMiIGZpbGw9IiNkOGQ4ZDMiLz48dGV4dCB4PSIxMTAwIiB5PSIzNDEiIGNsYXNzPSJ2YWx1ZSI+OTIuOTQ8L3RleHQ+CiAgICA8dGV4dCB4PSIzNDgiIHk9IjM3NCIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9ImxhYmVsIj5QYWRkbGVPQ1ItVkw8L3RleHQ+PHJlY3QgeD0iMzYwIiB5PSIzNjAiIHdpZHRoPSI3NDAiIGhlaWdodD0iMjIiIHJ4PSIzIiBmaWxsPSIjZDhkOGQzIi8+PHRleHQgeD0iMTEwMCIgeT0iMzc3IiBjbGFzcz0idmFsdWUiPjkyLjg2PC90ZXh0PgogICAgPHRleHQgeD0iMzQ4IiB5PSI0MTAiIHRleHQtYW5jaG9yPSJlbmQiIGNsYXNzPSJsYWJlbGhpIj5EZWVwU2Vlay1PQ1ItMjwvdGV4dD48cmVjdCB4PSIzNjAiIHk9IjM5NiIgd2lkdGg9IjY1NyIgaGVpZ2h0PSIyMiIgcng9IjMiIGZpbGw9IiMyNTYzZWIiLz48dGV4dCB4PSIxMDMwIiB5PSI0MTMiIGNsYXNzPSJ2YWx1ZWhpIj45MS4wOTwvdGV4dD4KICAgIDx0ZXh0IHg9IjM0OCIgeT0iNDQ2IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ibGFiZWwiPk1pbmVyVSAyLjU8L3RleHQ+PHJlY3QgeD0iMzYwIiB5PSI0MzIiIHdpZHRoPSI2NDciIGhlaWdodD0iMjIiIHJ4PSIzIiBmaWxsPSIjZDhkOGQzIi8+PHRleHQgeD0iMTEwMCIgeT0iNDQ5IiBjbGFzcz0idmFsdWUiPjkwLjY3PC90ZXh0PgogICAgPHRleHQgeD0iMzQ4IiB5PSI0ODIiIHRleHQtYW5jaG9yPSJlbmQiIGNsYXNzPSJsYWJlbCI+R2VtaW5pIDMgUHJvPC90ZXh0PjxyZWN0IHg9IjM2MCIgeT0iNDY4IiB3aWR0aD0iNjM3IiBoZWlnaHQ9IjIyIiByeD0iMyIgZmlsbD0iI2Q4ZDhkMyIvPjx0ZXh0IHg9IjExMDAiIHk9IjQ4NSIgY2xhc3M9InZhbHVlIj45MC4zMzwvdGV4dD4KICAgIDx0ZXh0IHg9IjM0OCIgeT0iNTE4IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ibGFiZWwiPktpbWkgSzIuNTwvdGV4dD48cmVjdCB4PSIzNjAiIHk9IjUwNCIgd2lkdGg9IjU1OSIgaGVpZ2h0PSIyMiIgcng9IjMiIGZpbGw9IiNkOGQ4ZDMiLz48dGV4dCB4PSIxMTAwIiB5PSI1MjEiIGNsYXNzPSJ2YWx1ZSI+ODguODA8L3RleHQ+CiAgICA8dGV4dCB4PSIzNDgiIHk9IjU1NCIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9ImxhYmVsIj5HZW1pbmkgMi41IFBybzwvdGV4dD48cmVjdCB4PSIzNjAiIHk9IjU0MCIgd2lkdGg9IjU0MyIgaGVpZ2h0PSIyMiIgcng9IjMiIGZpbGw9IiNkOGQ4ZDMiLz48dGV4dCB4PSIxMTAwIiB5PSI1NTciIGNsYXNzPSJ2YWx1ZSI+ODguMDM8L3RleHQ+CiAgICA8dGV4dCB4PSIzNDgiIHk9IjU5MCIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9ImxhYmVsIj5Rd2VuMi41LVZMPC90ZXh0PjxyZWN0IHg9IjM2MCIgeT0iNTc2IiB3aWR0aD0iNTE2IiBoZWlnaHQ9IjIyIiByeD0iMyIgZmlsbD0iI2Q4ZDhkMyIvPjx0ZXh0IHg9IjExMDAiIHk9IjU5MyIgY2xhc3M9InZhbHVlIj44Ny4wMjwvdGV4dD4KICAgIDx0ZXh0IHg9IjM0OCIgeT0iNjI2IiB0ZXh0LWFuY2hvcj0iZW5kIiBjbGFzcz0ibGFiZWxoaSI+RGVlcFNlZWstT0NSPC90ZXh0PjxyZWN0IHg9IjM2MCIgeT0iNjEyIiB3aWR0aD0iNTAzIiBoZWlnaHQ9IjIyIiByeD0iMyIgZmlsbD0iIzkzYjRmNyIvPjx0ZXh0IHg9Ijg3NiIgeT0iNjI5IiBjbGFzcz0idmFsdWVoaSI+ODYuNDY8L3RleHQ+CiAgPC9nPgoKICA8bGluZSB4MT0iNjQiIHkxPSI2NTIiIHgyPSIxMTM2IiB5Mj0iNjUyIiBzdHJva2U9IiNlN2U3ZTMiLz4KICA8dGV4dCB4PSI2NCIgeT0iNjc4IiBjbGFzcz0ibm90ZSI+VmVyc2lvbiBhbmQgcHJvdG9jb2wgYXJlIG5vdCByZWNvcmRlZCBmb3IgdGhlc2Ugcm93cy4gRGVlcFNlZWstT0NSLTIgcmVzdWx0IGRhdGVkIDI4IEphbiAyMDI2OyB0aGUgb3JpZ2luYWwncyByZXN1bHQgZGF0ZSBpcyBub3QgcmVjb3JkZWQuPC90ZXh0Pgo8L3N2Zz4K" data-seo-src="deepseek-ocr-omnidocbench-score-landscape.svg"
+           alt="上报的 OmniDocBench composite 分数横向柱状图，DeepSeek-OCR 86.46 与 DeepSeek-OCR-2 91.09 高亮显示"
+           width="1200" height="700" loading="lazy" decoding="async">
+      <figcaption>上报的 OmniDocBench composite 分数，两条 DeepSeek 记录已高亮。</figcaption>
+    </figure>
+
+    <p>91.09 的 v2 排在 Gemini 3 Pro 的 90.33、MinerU 2.5 的 90.67 和 Kimi K2.5 的 88.80 之上，但低于 GLM-OCR 的 94.62、PaddleOCR-VL-1.5 的 94.50 和 Qianfan-OCR 的 93.12。两个版本之间 4.63 分的跃升是真实的行为变化，不过还不足以把模型推上 composite 榜首。</p>
+
+    <h2>盲测中，与 Gemini 的差距很大</h2>
+
+    <p>OCR Arena 的对比给出了和 composite 表不同的方向。投票者在两份输出之间做选择，并不知道哪份出自哪个模型。</p>
+
+    <figure class="inline-figure">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDY4MCIgd2lkdGg9IjEyMDAiIGhlaWdodD0iNjgwIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyI+CiAgPHRpdGxlIGlkPSJ0aXRsZSI+T0NSIEFyZW5hIGJsaW5kLXRlc3QgY29tcGFyaXNvbjogR2VtaW5pIDIuNSBQcm8gdmVyc3VzIERlZXBTZWVrIE9DUjwvdGl0bGU+CiAgPGRlc2MgaWQ9ImRlc2MiPkFjcm9zcyAxNzMgaGVhZC10by1oZWFkIGJhdHRsZXMsIEdlbWluaSAyLjUgUHJvIHdpbnMgODYuMSBwZXJjZW50ICgxNDkgd2lucywgMjQgbG9zc2VzKSBhZ2FpbnN0IERlZXBTZWVrIE9DUidzIDEzLjkgcGVyY2VudC4gRUxPIGlzIDE3NTEgdmVyc3VzIDEzNzcsIHJhbmtzIDMgYW5kIDE3LjwvZGVzYz4KICA8ZGVmcz4KICAgIDxwYXR0ZXJuIGlkPSJncmlkIiB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHBhdHRlcm5Vbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8cGF0aCBkPSJNNjAgMEgwVjYwIiBmaWxsPSJub25lIiBzdHJva2U9IiNlZmVmZWEiIHN0cm9rZS13aWR0aD0iMSIvPgogICAgPC9wYXR0ZXJuPgogICAgPHN0eWxlPgogICAgICAuZXllYnJvd3tmb250LWZhbWlseTpBcmlhbCxIZWx2ZXRpY2Esc2Fucy1zZXJpZjtmb250LXNpemU6MTNweDtmb250LXdlaWdodDo3MDA7bGV0dGVyLXNwYWNpbmc6Mi40cHg7ZmlsbDojMjU2M2VifQogICAgICAuaDF7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjM2cHg7Zm9udC13ZWlnaHQ6NzAwO2xldHRlci1zcGFjaW5nOi0uOHB4O2ZpbGw6IzE4MjQzZH0KICAgICAgLnN1Yntmb250LWZhbWlseTpBcmlhbCxIZWx2ZXRpY2Esc2Fucy1zZXJpZjtmb250LXNpemU6MTZweDtmaWxsOiM2MzYzNjN9CiAgICAgIC5tb2RlbHtmb250LWZhbWlseTpBcmlhbCxIZWx2ZXRpY2Esc2Fucy1zZXJpZjtmb250LXNpemU6MTlweDtmb250LXdlaWdodDo3MDA7ZmlsbDojMTgyNDNkfQogICAgICAuYmlne2ZvbnQtZmFtaWx5OkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmO2ZvbnQtc2l6ZTo1MnB4O2ZvbnQtd2VpZ2h0OjcwMDtsZXR0ZXItc3BhY2luZzotMS41cHg7ZmlsbDojMTgyNDNkfQogICAgICAuY2Fwe2ZvbnQtZmFtaWx5OkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmO2ZvbnQtc2l6ZToxMnB4O2ZvbnQtd2VpZ2h0OjcwMDtsZXR0ZXItc3BhY2luZzoxcHg7ZmlsbDojOGE4YTg2fQogICAgICAucGN0e2ZvbnQtZmFtaWx5OkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmO2ZvbnQtc2l6ZToxNnB4O2ZvbnQtd2VpZ2h0OjcwMDtmaWxsOiNmZmZmZmZ9CiAgICAgIC5ib2R5e2ZvbnQtZmFtaWx5OkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmO2ZvbnQtc2l6ZToxNXB4O2ZpbGw6IzVhNWE1Nn0KICAgICAgLm5vdGV7Zm9udC1mYW1pbHk6QXJpYWwsSGVsdmV0aWNhLHNhbnMtc2VyaWY7Zm9udC1zaXplOjEzcHg7ZmlsbDojNmI2YjY2fQogICAgPC9zdHlsZT4KICA8L2RlZnM+CgogIDxyZWN0IHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjY4MCIgZmlsbD0iI2ZjZmNmYSIvPgogIDxyZWN0IHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjY4MCIgZmlsbD0idXJsKCNncmlkKSIvPgogIDxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSI2IiBoZWlnaHQ9IjY4MCIgZmlsbD0iIzI1NjNlYiIvPgoKICA8dGV4dCB4PSI2NCIgeT0iNjYiIGNsYXNzPSJleWVicm93Ij5PQ1IgQVJFTkEgwrcgQkxJTkQgQ09NTVVOSVRZIFZPVElORyDCtyAxNzMgQkFUVExFUzwvdGV4dD4KICA8dGV4dCB4PSI2NCIgeT0iMTE2IiBjbGFzcz0iaDEiPkh1bWFuIHByZWZlcmVuY2UgZGlzYWdyZWVzIHdpdGggdGhlIHN0YXRpYyBiZW5jaG1hcmtzPC90ZXh0PgogIDx0ZXh0IHg9IjY0IiB5PSIxNTAiIGNsYXNzPSJzdWIiPlZvdGVycyBjb21wYXJlIHR3byBhbm9ueW1vdXMgT0NSIG91dHB1dHMgYW5kIHBpY2sgdGhlIGJldHRlciBvbmUuPC90ZXh0PgoKICA8cmVjdCB4PSI2NCIgeT0iMTg0IiB3aWR0aD0iNTIwIiBoZWlnaHQ9IjM5MiIgcng9IjEyIiBmaWxsPSIjZjRmN2ZmIiBzdHJva2U9IiNkYmU0ZjgiLz4KICA8cmVjdCB4PSI2MTYiIHk9IjE4NCIgd2lkdGg9IjUyMCIgaGVpZ2h0PSIzOTIiIHJ4PSIxMiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjZTdlN2UzIi8+CgogIDx0ZXh0IHg9IjkyIiB5PSIyMjYiIGNsYXNzPSJtb2RlbCI+R2VtaW5pIDIuNSBQcm88L3RleHQ+CiAgPHRleHQgeD0iOTIiIHk9IjI5MCIgY2xhc3M9ImJpZyI+MTc1MTwvdGV4dD4KICA8dGV4dCB4PSI5MiIgeT0iMzE2IiBjbGFzcz0iY2FwIj5FTE8gwrcgUkFOSyAzPC90ZXh0PgogIDx0ZXh0IHg9IjkyIiB5PSIzNjAiIGNsYXNzPSJib2R5Ij5IZWFkLXRvLWhlYWQgd2luIHJhdGU8L3RleHQ+CiAgPHJlY3QgeD0iOTIiIHk9IjM3NiIgd2lkdGg9IjQ2NCIgaGVpZ2h0PSI0MCIgcng9IjUiIGZpbGw9IiMyNTYzZWIiLz4KICA8dGV4dCB4PSIxMDgiIHk9IjQwMiIgY2xhc3M9InBjdCI+ODYuMSUgIDE0OSB3aW5zIMK3IDI0IGxvc3NlczwvdGV4dD4KICA8dGV4dCB4PSI5MiIgeT0iNDUyIiBjbGFzcz0iYm9keSI+T3ZlcmFsbCByZWNvcmQgYWNyb3NzIGFsbCBiYXR0bGVzPC90ZXh0PgogIDx0ZXh0IHg9IjkyIiB5PSI0ODQiIGNsYXNzPSJib2R5Ij42NS4yJSAgwrcgIDEsNTkzIFcgLyA2NDMgTDwvdGV4dD4KICA8dGV4dCB4PSI5MiIgeT0iNTQwIiBjbGFzcz0iY2FwIj5DTE9TRUQgQVBJIE1PREVMPC90ZXh0PgoKICA8dGV4dCB4PSI2NDQiIHk9IjIyNiIgY2xhc3M9Im1vZGVsIj5EZWVwU2VlayBPQ1I8L3RleHQ+CiAgPHRleHQgeD0iNjQ0IiB5PSIyOTAiIGNsYXNzPSJiaWciPjEzNzc8L3RleHQ+CiAgPHRleHQgeD0iNjQ0IiB5PSIzMTYiIGNsYXNzPSJjYXAiPkVMTyDCtyBSQU5LIDE3PC90ZXh0PgogIDx0ZXh0IHg9IjY0NCIgeT0iMzYwIiBjbGFzcz0iYm9keSI+SGVhZC10by1oZWFkIHdpbiByYXRlPC90ZXh0PgogIDxyZWN0IHg9IjY0NCIgeT0iMzc2IiB3aWR0aD0iNzUiIGhlaWdodD0iNDAiIHJ4PSI1IiBmaWxsPSIjOTNiNGY3Ii8+CiAgPHRleHQgeD0iNzMxIiB5PSI0MDIiIGNsYXNzPSJib2R5IiBmaWxsPSIjMTgyNDNkIj4xMy45JSAgMjQgd2lucyDCtyAxNDkgbG9zc2VzPC90ZXh0PgogIDx0ZXh0IHg9IjY0NCIgeT0iNDUyIiBjbGFzcz0iYm9keSI+T3ZlcmFsbCByZWNvcmQgYWNyb3NzIGFsbCBiYXR0bGVzPC90ZXh0PgogIDx0ZXh0IHg9IjY0NCIgeT0iNDg0IiBjbGFzcz0iYm9keSI+MTkuMCUgIMK3ICA0MjIgVyAvIDEsNjQyIEw8L3RleHQ+CiAgPHRleHQgeD0iNjQ0IiB5PSI1NDAiIGNsYXNzPSJjYXAiPk9QRU4tV0VJR0hUIE1PREVMPC90ZXh0PgoKICA8bGluZSB4MT0iNjQiIHkxPSI2MTIiIHgyPSIxMTM2IiB5Mj0iNjEyIiBzdHJva2U9IiNlN2U3ZTMiLz4KICA8dGV4dCB4PSI2NCIgeT0iNjQwIiBjbGFzcz0ibm90ZSI+QXJlbmEgcGFnZSB1cGRhdGVkIGxhdGUgTm92ZW1iZXIgMjAyNi4gRUxPIGFuZCB3aW4gcmF0ZXMgcmVmbGVjdCBjb21tdW5pdHkgdm90ZXMsIG5vdCB0aGUgc2FtZSB0YXNrIGFzIGNvbXBvc2l0ZSBkb2N1bWVudCBiZW5jaG1hcmtzLjwvdGV4dD4KICA8dGV4dCB4PSI2NCIgeT0iNjYyIiBjbGFzcz0ibm90ZSI+QSBzZXBhcmF0ZSBDb2RlU09UQSBhcmVuYSBzbmFwc2hvdCBsaXN0cyBkaWZmZXJlbnQgRUxPIHZhbHVlczsgYm90aCBhcmUgcmVwb3J0ZWQgZmlndXJlcyBmcm9tIGRpZmZlcmVudCBjb2xsZWN0aW9ucywgbm90IGEgc2hhcmVkIHJ1bi48L3RleHQ+Cjwvc3ZnPgo=" data-seo-src="deepseek-ocr-arena-blind-test-head-to-head.svg"
+           alt="OCR Arena 盲测对战结果图：Gemini 2.5 Pro ELO 1751 排名第三、胜率 86.1%，DeepSeek OCR ELO 1377 排名第十七、胜率 13.9%，共 173 场"
+           width="1200" height="680" loading="lazy" decoding="async">
+      <figcaption>173 场盲测对战的结果，含 ELO 分数与排名。</figcaption>
+    </figure>
+
+    <p>Gemini 2.5 Pro 拿下 173 场直接对战中的 86.1%，DeepSeek OCR 只有 13.9%。在这个平台所有对战里，Gemini 2.5 Pro 的总战绩是 65.2%，1,593 胜 643 负。DeepSeek OCR 是 19.0%，422 胜 1,642 负。ELO 相差 374 分。</p>
+
+    <p>盲测和 composite 分数量的不是同一件事。投票的人可能看的是排版、阅读流程通不通、版式有没有保住，而 composite 指标未必奖励这些。两种视角都值得留着。</p>
+
+    <h2>读懂每个分数背后的限定条件</h2>
+
+    <p>CodeSOTA 去掉了它的综合排名和冠军叙事。把不同任务、不同评测人群的百分位平均起来，并不能告诉任何人哪款模型适合某种文档工作流。现在的表把基准和指标分开，行按字母排列。匹配数据集名称，也不代表版本、提示词或测试框架就一致。</p>
+
+    <p>这些表的每一行都重复着一条备注：版本和协议未记录。导入注册表标记只说明分数是被拉进来的，不代表 CodeSOTA 重跑了模型。缺失的证据元数据保持可见，没有被填上。</p>
+
+    <p>MORE 的数字从一份 README 导入，采样于 2026 年 7 月 12 日，平台也把来源标成了 imported。OCR Arena 发布的是它自己那套 collection 里的社区投票。CodeSOTA 另一份 arena 快照对同样的模型名列出了不同的 ELO 值。这些都是来自不同地方的上报数字，不是同一次实验。</p>
+
+    <p>分数依然有价值，前提是把每个分数都当成某个特定条件下的主张。在你选定模型之前，拿自己的文档去核对一下那个条件。</p>
+
+    <h2>这对文档流程意味着什么</h2>
+
+    <p>三块榜单能推出四条实际的做法。</p>
+
+    <ul class="checklist">
+      <li>从干净页面和结构化目标开始。阅读顺序、代码和目录提取是 MORE 给这个模型打分最高的地方。</li>
+      <li>先用你自己的文件测公式和密集表格。这两项是 MORE 上最低的分项，分别是 75.67 和 61.63。</li>
+      <li>在同一批留出样本上和闭源模型对比。13.9% 的盲测胜率是个很强的信号，说明在很多人眼里，输出质量仍然偏向 Gemini 2.5 Pro。</li>
+      <li>盯住版本。DeepSeek-OCR-2 在 OmniDocBench 上比原版高 4.63 分，所以针对某个版本引用的数字，未必适用于另一个版本。</li>
+    </ul>
+
+    <p>这个模型是开源权重，可以自己部署。如果你在权衡自托管和托管路线，<a href="https://deepseekv4flash.com/pricing">定价页</a>列出了当前的套餐和各自包含的内容。</p>
+
+    <p>DeepSeek-OCR 现在就能用，但只适用于特定范围的文档工作。它最强的是结构，最弱的是公式，以及人眼判断的输出质量。v2 版本缩小了其中一部分距离。盲测的差距，是接下来最该盯住的数字。</p>
+
+  </article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <span>© 2026 DeepSeek V4 Flash</span>
+  </div>
+</footer>
+
+</body>
+</html>

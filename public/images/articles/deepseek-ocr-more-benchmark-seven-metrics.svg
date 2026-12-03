@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" role="img" aria-labelledby="title desc">
+  <title id="title">DeepSeek-OCR on the MORE document understanding benchmark</title>
+  <desc id="desc">DeepSeek-OCR scores 82.91 overall, seventh of eight models. Subscores: text 85.27, formula 75.67, table 61.63, code 92.26, catalog 88.26, read order 94.36.</desc>
+  <defs>
+    <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M60 0H0V60" fill="none" stroke="#efefea" stroke-width="1"/>
+    </pattern>
+    <style>
+      .eyebrow{font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;letter-spacing:2.4px;fill:#2563eb}
+      .h1{font-family:Arial,Helvetica,sans-serif;font-size:36px;font-weight:700;letter-spacing:-.8px;fill:#18243d}
+      .sub{font-family:Arial,Helvetica,sans-serif;font-size:16px;fill:#636363}
+      .label{font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:700;fill:#18243d}
+      .sublabel{font-family:Arial,Helvetica,sans-serif;font-size:12px;fill:#8a8a86}
+      .axis{font-family:Arial,Helvetica,sans-serif;font-size:12px;fill:#8a8a86}
+      .value{font-family:Arial,Helvetica,sans-serif;font-size:17px;font-weight:700;fill:#18243d}
+      .note{font-family:Arial,Helvetica,sans-serif;font-size:13px;fill:#6b6b66}
+      .tag{font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;fill:#2563eb}
+    </style>
+  </defs>
+
+  <rect width="1200" height="720" fill="#fcfcfa"/>
+  <rect width="1200" height="720" fill="url(#grid)"/>
+  <rect x="0" y="0" width="6" height="720" fill="#2563eb"/>
+
+  <text x="64" y="66" class="eyebrow">MORE · DOCUMENT UNDERSTANDING · UPDATED 12 JUL 2026</text>
+  <text x="64" y="116" class="h1">DeepSeek-OCR: 82.91 overall, seventh of eight</text>
+  <text x="64" y="150" class="sub">One overall score and six task scores. The spread matters more than the average.</text>
+
+  <line x1="330" y1="196" x2="1120" y2="196" stroke="#dcdcd6"/>
+  <g class="axis" text-anchor="middle">
+    <text x="330" y="186">0</text><text x="528" y="186">25</text><text x="725" y="186">50</text><text x="923" y="186">75</text><text x="1120" y="186">100</text>
+  </g>
+  <g stroke="#eeeeea">
+    <line x1="528" y1="204" x2="528" y2="652"/><line x1="725" y1="204" x2="725" y2="652"/><line x1="923" y1="204" x2="923" y2="652"/><line x1="1120" y1="204" x2="1120" y2="652"/>
+  </g>
+
+  <g>
+    <text x="316" y="237" text-anchor="end" class="label">Overall</text>
+    <rect x="330" y="218" width="654" height="30" rx="4" fill="#2563eb"/>
+    <text x="1120" y="239" text-anchor="end" class="value" fill="#ffffff">82.91</text>
+    <text x="316" y="257" text-anchor="end" class="sublabel">rank 7 / 8</text>
+  </g>
+  <g>
+    <text x="316" y="299" text-anchor="end" class="label">Text</text>
+    <text x="316" y="317" text-anchor="end" class="sublabel">Ned</text>
+    <rect x="330" y="280" width="672" height="30" rx="4" fill="#93b4f7"/>
+    <text x="1008" y="301" class="value">85.27</text>
+  </g>
+  <g>
+    <text x="316" y="359" text-anchor="end" class="label">Formula</text>
+    <text x="316" y="377" text-anchor="end" class="sublabel">Cdm</text>
+    <rect x="330" y="340" width="597" height="30" rx="4" fill="#c7d7fb"/>
+    <text x="933" y="361" class="value">75.67</text>
+  </g>
+  <g>
+    <text x="316" y="419" text-anchor="end" class="label">Table</text>
+    <text x="316" y="437" text-anchor="end" class="sublabel">Teds</text>
+    <rect x="330" y="400" width="486" height="30" rx="4" fill="#e2a76b"/>
+    <text x="822" y="421" class="value">61.63</text>
+  </g>
+  <g>
+    <text x="316" y="479" text-anchor="end" class="label">Code</text>
+    <text x="316" y="497" text-anchor="end" class="sublabel">Ned</text>
+    <rect x="330" y="460" width="728" height="30" rx="4" fill="#93b4f7"/>
+    <text x="1064" y="481" class="value">92.26</text>
+  </g>
+  <g>
+    <text x="316" y="539" text-anchor="end" class="label">Catalog</text>
+    <text x="316" y="557" text-anchor="end" class="sublabel">Ned</text>
+    <rect x="330" y="540" width="696" height="30" rx="4" fill="#93b4f7"/>
+    <text x="1032" y="561" class="value">88.26</text>
+  </g>
+  <g>
+    <text x="316" y="599" text-anchor="end" class="label">Read order</text>
+    <text x="316" y="617" text-anchor="end" class="sublabel">Ned</text>
+    <rect x="330" y="620" width="744" height="30" rx="4" fill="#93b4f7"/>
+    <text x="1080" y="641" class="value">94.36</text>
+  </g>
+
+  <line x1="64" y1="672" x2="1136" y2="672" stroke="#e7e7e3"/>
+  <text x="64" y="698" class="note">Imported from the MORE README, sampled 12 Jul 2026. Higher is better on every metric.</text>
+</svg>
